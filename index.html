@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="x-build" content="20260709-topbar-v56" />
+    <meta name="x-build" content="20260709-log-v57" />
     <meta name="theme-color" content="#333333" />
     <title>筱七星居日常</title>
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="assets/icons/icon-192.png" />
-    <link rel="stylesheet" href="styles.css?v=20260709-topbar-v56" />
+    <link rel="stylesheet" href="styles.css?v=20260709-log-v57" />
   </head>
   <body>
-    <main class="app-shell" data-build="20260709-topbar-v56" aria-label="筱七星居日常">
+    <main class="app-shell" data-build="20260709-log-v57" aria-label="筱七星居日常">
       <section class="screen active" data-screen="home" aria-labelledby="home-title">
         <div class="device-status" aria-hidden="true">
           <span>9:41</span>
@@ -173,15 +173,15 @@
         <header class="topbar compact">
           <div>
             <p class="eyebrow">生活日志</p>
-            <h1 id="memory-title">收好今天的记录</h1>
+            <h1 id="memory-title">今日记录</h1>
           </div>
         </header>
         <div class="memory-toolbar" aria-label="日志查看">
           <div class="memory-tabs" role="tablist" aria-label="日志查看范围">
-            <button class="memory-tab active" data-log-mode="today" type="button" aria-selected="true">今日日志</button>
+            <button class="memory-tab active" data-log-mode="today" type="button" aria-selected="true">今天</button>
             <button class="memory-tab" data-log-mode="history" type="button" aria-selected="false">往日摘要</button>
           </div>
-          <button class="small-action log-compose-action" data-log-compose type="button" aria-label="去星卡补一句生活日志" title="去星卡补一句">补一句</button>
+          <button class="small-action log-compose-action" data-log-compose type="button" aria-label="去星卡记录生活" title="去星卡记录生活">去记录</button>
         </div>
         <section class="bond-panel memory-overview" aria-label="生活记录概览">
           <div>
@@ -234,6 +234,6 @@
       </nav>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </main>
-    <script src="app.js?v=20260709-topbar-v56"></script>
+    <script src="app.js?v=20260709-log-v57"></script>
   </body>
 </html>

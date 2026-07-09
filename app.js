@@ -1,4 +1,4 @@
-const BUILD_VERSION = "20260709-topbar-v56";
+const BUILD_VERSION = "20260709-log-v57";
 const STORAGE_KEY = "xiaoqi-star-home-save-v3-lite";
 const DAILY_RESET_HOUR = 3;
 
@@ -1130,6 +1130,7 @@ function sanitizeSave(data) {
       ...item,
       title: sanitizeCopy(item.title),
       text: sanitizeCopy(item.text),
+      phase: sanitizeCopy(item.phase || ""),
       place: sanitizeCopy(item.place),
     })),
     feed: (data.feed || []).map((item) => ({
@@ -1863,6 +1864,7 @@ function addLog(text, title = "生活日志") {
     title: sanitizeCopy(title),
     text: sanitizeCopy(text),
     time: `第${earthDays}天`,
+    phase: timeLabel(),
     place: getPlace().name,
   });
   save.logs = save.logs.slice(0, 24);
@@ -1949,10 +1951,27 @@ function findScheduleActionTarget(actionId) {
   );
 }
 
+function scrollScheduleTargetIntoView(target, prefersReducedMotion) {
+  if (!target) return;
+  const rect = target.getBoundingClientRect();
+  const targetTop = rect.top + window.scrollY;
+  const bottomReserve = 132;
+  const availableHeight = Math.max(320, window.innerHeight - bottomReserve);
+  const centeredOffset = Math.max(12, (availableHeight - Math.min(rect.height, availableHeight)) / 2);
+  const top = Math.max(0, Math.round(targetTop - centeredOffset));
+
+  window.scrollTo({
+    top,
+    left: 0,
+    behavior: prefersReducedMotion ? "auto" : "smooth",
+  });
+}
+
 function focusScheduleAction(actionId) {
   if (!actions[actionId]) return;
   switchTab("schedule");
   renderTodayCard();
+  window.scrollTo({ top: 0, left: 0, behavior: "auto" });
 
   requestAnimationFrame(() => {
     const target = findScheduleActionTarget(actionId);
@@ -1966,11 +1985,7 @@ function focusScheduleAction(actionId) {
     clearTimeout(scheduleFocusTimer);
 
     target.classList.add("schedule-focus-target");
-    target.scrollIntoView({
-      block: "center",
-      inline: "nearest",
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-    });
+    scrollScheduleTargetIntoView(target, prefersReducedMotion);
 
     scheduleFocusTimer = setTimeout(
       () => target.classList.remove("schedule-focus-target"),
@@ -2044,16 +2059,16 @@ function runAction(actionId) {
 function composeDailyLog() {
   logPanelMode = "today";
   if (save.done?.memory) {
-    const line = "今天已经记录过。日志页只查看，新记录会在星卡完成后留下。";
+    const line = "今天已经留下记录了。这里先收好内容，新的记录明天再写。";
     setSpeech(line);
     addFeed(line);
-    showToast("今天已记录。");
+    showToast("今天的记录已收好。");
     persistAndRender();
     return;
   }
-  const line = "日志页只查看。要补一句，请去星卡「记录生活」。";
+  const line = "可以去星卡「记录生活」，把今天最清楚的一句留下来。";
   setSpeech(line);
-  showToast("已定位到记录生活星卡。");
+  showToast("已带你到记录生活星卡。");
   focusScheduleAction("memory");
 }
 
@@ -2579,8 +2594,10 @@ function renderMemory() {
   const countLabel = document.getElementById("logCountLabel");
   const placeLabel = document.getElementById("memoryPlaceLabel");
   const weatherLabel = document.getElementById("memoryWeatherLabel");
+  const latestLog = logs[0];
+  const currentPlace = getPlace();
 
-  if (title) title.textContent = showingHistory ? "往日摘要" : "今天留下了什么";
+  if (title) title.textContent = showingHistory ? "往日摘要" : "今日记录";
   document.querySelectorAll("[data-log-mode]").forEach((button) => {
     const active = button.dataset.logMode === logPanelMode;
     button.classList.toggle("active", active);
@@ -2590,17 +2607,21 @@ function renderMemory() {
     note.textContent =
       showingHistory
         ? history.length
-          ? `这里只看每天凌晨3点自动生成的简短摘要，共${history.length}天。`
-          : "过了凌晨3点，今天会自动变成一条往日摘要。"
-        : `这里自动显示已发生的事。补一句请去星卡「记录生活」。`;
+          ? `已保存${history.length}天摘要，只保留每天的简短回顾。`
+          : "凌晨3点后，今天会收成一条简短摘要。"
+        : logs.length
+          ? "已发生的事会自动留在这里。凌晨3点归档。"
+          : "完成星卡后会自动留下记录。";
   }
 
-  if (countLabel) countLabel.textContent = showingHistory ? "往日摘要" : "今日日志";
-  if (placeLabel) placeLabel.textContent = showingHistory ? "归档时间" : "最近地点";
-  if (weatherLabel) weatherLabel.textContent = showingHistory ? "生成方式" : "星桥天气";
+  if (countLabel) countLabel.textContent = showingHistory ? "摘要" : "记录";
+  if (placeLabel) placeLabel.textContent = showingHistory ? "归档" : "最近";
+  if (weatherLabel) weatherLabel.textContent = showingHistory ? "规则" : "天气";
   document.getElementById("logCount").textContent = showingHistory ? (history.length ? `${history.length}天` : "暂无") : `${logs.length}条`;
-  document.getElementById("memoryPlace").textContent = showingHistory ? "凌晨3点" : getPlace().name.replace("星图", "");
-  document.getElementById("memoryWeather").textContent = showingHistory ? "自动摘要" : getWeather().label;
+  document.getElementById("memoryPlace").textContent = showingHistory
+    ? "3点"
+    : (latestLog?.place || currentPlace.name).replace("星图", "");
+  document.getElementById("memoryWeather").textContent = showingHistory ? "精简" : getWeather().short || getWeather().label;
 
   const list = document.getElementById("memoryList");
   list.classList.toggle("hidden", logPanelMode !== "today");
@@ -2611,18 +2632,20 @@ function renderMemory() {
         .map(
           (item) => `
             <article class="memory-card">
+              <span class="memory-dot" aria-hidden="true"></span>
               <h2>${escapeHtml(item.title)}</h2>
               <p>${escapeHtml(item.text)}</p>
-              <time>${escapeHtml(item.time)} · ${escapeHtml(item.place)}</time>
+              <time>${escapeHtml(item.time)} · ${escapeHtml(item.place)} · ${escapeHtml(item.phase || timeLabel())}</time>
             </article>
           `,
         )
         .join("")
     : `
       <article class="memory-card memory-empty">
-        <h2>今天还没有正式日志</h2>
-        <p>日志自动记录真实行动。补一句请去星卡「记录生活」。</p>
-        <time>第${Math.max(1, Number(save.earthDays || save.day || 1))}天 · ${escapeHtml(getPlace().name)}</time>
+        <span class="memory-dot" aria-hidden="true"></span>
+        <h2>今天还没有记录</h2>
+        <p>去星卡完成一件日常，筱七会把真实发生的事写下来。</p>
+        <time>第${Math.max(1, Number(save.earthDays || save.day || 1))}天 · ${escapeHtml(currentPlace.name)}</time>
       </article>
     `;
 }
@@ -2640,8 +2663,8 @@ function renderHistory() {
   const history = save.history || [];
   panel.innerHTML = `
     <div class="panel-title history-title">
-      <h2>往日摘要</h2>
-      <span>${history.length ? `${history.length}天` : "凌晨3点生成"}</span>
+      <h2>已归档</h2>
+      <span>${history.length ? `${history.length}天` : "3点生成"}</span>
     </div>
     ${
       history.length
@@ -2649,14 +2672,15 @@ function renderHistory() {
             .map(
               (item) => `
                 <article class="history-card">
+                  <span class="history-mark" aria-hidden="true"></span>
                   <h2>${escapeHtml(item.title)}</h2>
                   <p>${escapeHtml(item.text)}</p>
-                  <time>${escapeHtml(item.time)}${Number.isFinite(item.count) ? ` · ${item.count}条记录` : ""}</time>
+                  <time>${escapeHtml(item.time)}${Number.isFinite(item.count) ? ` · ${item.count}条` : ""}</time>
                 </article>
               `,
             )
             .join("")
-        : `<article class="history-card muted"><h2>还没有往日摘要</h2><p>筱七还在今天的时间里生活。凌晨3点后，今日日志会被收成一条简短摘要。</p></article>`
+        : `<article class="history-card muted"><span class="history-mark" aria-hidden="true"></span><h2>暂无往日摘要</h2><p>筱七还在今天的时间里生活。凌晨3点后，这一天会变成一条简短回顾。</p></article>`
     }
   `;
 }

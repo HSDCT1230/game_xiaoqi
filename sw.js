@@ -1,4 +1,4 @@
-const BUILD_VERSION = "20260709-topbar-v56";
+const BUILD_VERSION = "20260709-log-v57";
 const CACHE_NAME = `xiaoqi-star-home-${BUILD_VERSION}`;
 const ASSETS = [
   `./?v=${BUILD_VERSION}`,
