@@ -101,7 +101,7 @@ button {
 
 .topbar {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 12px;
   min-height: 54px;
@@ -138,6 +138,12 @@ button {
   margin-bottom: 14px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
+}
+
+.topbar.compact > div:first-child {
+  display: grid;
+  min-height: var(--tap-size);
+  align-content: center;
 }
 
 .hud-pill {
@@ -261,8 +267,15 @@ h2 {
 
 .small-action,
 .route-chip {
+  display: inline-flex;
   flex: 0 0 auto;
-  min-height: var(--tap-size);
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 76px;
+  max-width: 132px;
+  height: var(--tap-size);
+  min-height: 0;
   border: 1px solid var(--line);
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.06);
@@ -270,6 +283,20 @@ h2 {
   color: var(--ink);
   font-size: 13px;
   font-weight: 800;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.route-chip {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.topbar.compact .route-chip,
+.topbar.compact .small-action {
+  align-self: center;
+  transform: translateY(9px);
 }
 
 .checkin-copy {
