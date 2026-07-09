@@ -1,0 +1,23 @@
+# Local runtime and dependency caches
+node_modules/
+.cache/
+.parcel-cache/
+.vite/
+dist/
+build/
+
+# Temporary audit screenshots and generated previews
+*.tmp
+*.log
+*.bak
+*.cache
+audit-*.png
+preview-*.png
+*-check.png
+*-source.png
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
