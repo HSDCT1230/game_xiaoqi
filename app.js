@@ -1,4 +1,4 @@
-const BUILD_VERSION = "20260709-polish-v55";
+const BUILD_VERSION = "20260709-topbar-v56";
 const STORAGE_KEY = "xiaoqi-star-home-save-v3-lite";
 const DAILY_RESET_HOUR = 3;
 
