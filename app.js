@@ -1,6 +1,9 @@
-const BUILD_VERSION = "20260709-log-v57";
+const BUILD_VERSION = "20260710-home-color-v67";
 const STORAGE_KEY = "xiaoqi-star-home-save-v3-lite";
 const DAILY_RESET_HOUR = 3;
+const NIGHT_OPEN_HOUR = 20;
+const NIGHT_MIN_SESSION_MS = 12 * 60 * 1000;
+const NIGHT_MIN_ACTION_GAP_MS = 5 * 60 * 1000;
 
 const weatherPool = [
   {
@@ -387,51 +390,51 @@ const places = [
   {
     id: "hall",
     name: "星图中庭",
-    desc: "筱七在这里看状态、定计划、记录生活。",
-    tags: ["看状态", "今日星卡"],
-    travel: "灯慢慢亮起来，她先看今天从哪里开始。",
+    desc: "星居核心区，筱七在这里确认今日状态、记录生活节奏，并接入星桥信号。",
+    tags: ["节奏校准", "生活记录"],
+    travel: "中庭灯带按序亮起，她先把今天的状态校准好。",
   },
   {
     id: "sleep",
     name: "星眠舱",
-    desc: "休息、晚安和充盈疗愈的地方。",
-    tags: ["休息", "安静"],
-    travel: "降噪层打开了，她说这里适合把今天放轻。",
+    desc: "低噪恢复舱，柔和声场会降低信息负荷，让筱七完成休息和夜间归档。",
+    tags: ["低噪恢复", "夜间归档"],
+    travel: "星眠舱降到低噪，她把外界讯号暂时调轻。",
   },
   {
     id: "nutrition",
     name: "营养舱",
-    desc: "吃早餐、喝水、准备小点心的地方。",
-    tags: ["早餐", "饮水"],
-    travel: "营养灯亮起来，空气里有一点柑橘味。",
+    desc: "生命补给区，会根据筱七的体能曲线提示轻食、水分和能量补给。",
+    tags: ["生命补给", "水分同步"],
+    travel: "营养舱完成轻补给校准，她先把身体节奏接稳。",
   },
   {
     id: "garden",
     name: "情绪花园",
-    desc: "散步、安静停留和放松心情的地方。",
-    tags: ["散步", "停留"],
-    travel: "花园的光很软，筱七愿意慢慢走一小圈。",
+    desc: "情绪调频区，低亮光带和缓步路线会削弱外界噪声，让心情电波慢慢稳定。",
+    tags: ["情绪调频", "低亮步道"],
+    travel: "花园光带降到低频，她沿着安静路线慢慢同步呼吸。",
   },
   {
     id: "knowledge",
     name: "知识塔",
-    desc: "读地球资料、整理照片和学习新词的地方。",
-    tags: ["轻学习", "地球样本"],
-    travel: "资料墙只亮起一小面，今天不需要学太多。",
+    desc: "轻量资料塔，筱七在这里读取地球样本，系统会控制信息量避免过载。",
+    tags: ["地球样本", "轻量读取"],
+    travel: "知识塔只开启一面资料屏，读取量保持在轻负荷。",
   },
   {
     id: "observatory",
     name: "观测台",
-    desc: "看星桥微光和收新消息的地方。",
-    tags: ["微光", "消息"],
-    travel: "窗外有一条绿色信号，像很远的薄荷色光线。",
+    desc: "外环观测位，通过短时星桥窗口接收微光与远端讯号，适合短暂停留。",
+    tags: ["星桥微光", "远端讯号"],
+    travel: "观测窗短暂展开，她只接收一段清晰的远端讯号。",
   },
   {
     id: "city",
     name: "地球窗口",
-    desc: "看看地球气象样本、照片和节日。",
-    tags: ["气象样本", "照片"],
-    travel: "窗口只开一小会儿，筱七看完就回来。",
+    desc: "近地影像接口，短暂打开地球画面，让筱七观察真实生活样本再返回星居。",
+    tags: ["近地影像", "地球样本"],
+    travel: "地球窗口低亮开启，她看完一段真实影像就收回连接。",
   },
 ];
 
@@ -993,6 +996,10 @@ const defaultSave = () => ({
   stableDays: 1,
   placeVisits: {},
   lastTick: Date.now(),
+  dailyPace: {
+    firstActionAt: 0,
+    lastActionAt: 0,
+  },
   status: {
     energy: 72,
     mood: 68,
@@ -1005,6 +1012,13 @@ const defaultSave = () => ({
     curiosity: 52,
     rhythm: 62,
     memoryClarity: 80,
+  },
+  negotiation: {
+    lastActionId: "",
+    lastOutcome: "",
+    lastReason: "",
+    recent: [],
+    restNeeded: false,
   },
   done: {},
   history: [],
@@ -1030,6 +1044,7 @@ let toastTimer = null;
 let logPanelMode = "today";
 let selectedMapPlaceId = save.location;
 let pendingMapTravelPlaceId = null;
+let nightDialogTrigger = null;
 let scheduleFocusTimer = null;
 
 function normalizeWeatherId(weatherId) {
@@ -1103,14 +1118,24 @@ function migrateSave(parsed) {
       connection: clamp(status.connection),
     },
     hidden: { ...base.hidden, ...(parsed.hidden || {}) },
+    negotiation: {
+      ...base.negotiation,
+      ...(parsed.negotiation || {}),
+      recent: Array.isArray(parsed.negotiation?.recent) ? parsed.negotiation.recent.slice(0, 12) : [],
+      restNeeded: Boolean(parsed.negotiation?.restNeeded),
+    },
     stableDays: Math.max(1, Number(parsed.stableDays || base.stableDays || 1)),
     placeVisits: parsed.placeVisits && typeof parsed.placeVisits === "object" ? parsed.placeVisits : base.placeVisits,
+    dailyPace: {
+      firstActionAt: Math.max(0, Number(parsed.dailyPace?.firstActionAt || 0)),
+      lastActionAt: Math.max(0, Number(parsed.dailyPace?.lastActionAt || 0)),
+    },
     done: parsed.done || {},
     history: Array.isArray(parsed.history) ? parsed.history : [],
     logs: parsed.logs?.length ? parsed.logs : parsed.memories?.length ? legacyLogs(parsed.memories) : base.logs,
     feed: parsed.feed?.length ? parsed.feed : base.feed,
   });
-  if (!parsed.buildVersion || parsed.buildVersion !== BUILD_VERSION) next.form = formForPlace(next.location);
+
   return next;
 }
 
@@ -1304,6 +1329,7 @@ function applyDailyResetIfNeeded() {
   save.status = dailyStatusBase();
   save.hidden = dailyHiddenBase();
   save.done = {};
+  save.dailyPace = { firstActionAt: 0, lastActionAt: 0 };
   save.logs = [];
   save.feed = [
     {
@@ -1339,37 +1365,82 @@ function getForm(id = save.form) {
   return forms.find((form) => form.id === id) || forms[0];
 }
 
-function formForPlace(placeId) {
-  if (placeId === "sleep" || placeId === "garden") return "quiet";
-  if (placeId === "observatory" || placeId === "city") return "outdoor";
-  return "standard";
+function recoveryActionIds() {
+  return ["rest", "meal", "garden", "tidy", "memory"];
+}
+
+function recentOutcomeCount(actionId, outcome = "") {
+  const recent = save.negotiation?.recent || [];
+  return recent.filter((item) => item.actionId === actionId && (!outcome || item.outcome === outcome)).length;
+}
+
+function resolveXiaoqiState(options = {}) {
+  const placeId = options.placeId || save.location;
+  const action = options.action || null;
+  const pressure = save.hidden.pressure;
+  const { energy, mood, life, connection } = save.status;
+  const outdoorPlace = ["observatory", "city"].includes(placeId);
+  const recoveryAction = action ? recoveryActionIds().includes(action.id || options.actionId) : false;
+  const hardRecovery = energy < 26 || life < 28 || mood < 30 || pressure >= 78 || Boolean(save.negotiation?.restNeeded);
+  const recovery = hardRecovery || energy < 44 || mood < 48 || pressure >= 42;
+  const outdoorReady = energy >= 38 && connection >= 38 && pressure < 62 && !hardRecovery;
+  const currentPlaceNeedsQuiet = ["sleep", "garden"].includes(placeId);
+  const forcedForm = hardRecovery || currentPlaceNeedsQuiet ? "quiet" : "";
+  const mode = forcedForm ? "recovery" : recovery ? "quiet" : outdoorPlace && outdoorReady ? "outdoor" : "daily";
+  const recommendedForm = forcedForm ? "quiet" : outdoorPlace && outdoorReady ? "outdoor" : recovery ? "quiet" : "standard";
+  const reason = hardRecovery
+    ? "她现在需要先恢复，不适合继续接高消耗安排"
+    : currentPlaceNeedsQuiet
+      ? `${getPlace(placeId).name}适合低噪停留，先保持疗愈形态`
+      : recovery
+        ? "她今天更需要低噪和轻一点的节奏"
+        : outdoorPlace && !outdoorReady
+          ? "外环条件还没稳住，先留在日常路线更合适"
+          : "她现在能接住这段安排";
+
+  return {
+    mode,
+    recommendedForm,
+    forcedForm,
+    hardRecovery,
+    recovery,
+    outdoorReady,
+    recoveryAction,
+    blocksOutdoor: outdoorPlace && !outdoorReady,
+    reason,
+  };
+}
+
+function formForPlace(placeId = save.location) {
+  return resolveXiaoqiState({ placeId }).recommendedForm;
 }
 
 function syncFormToPlace(placeId = save.location) {
-  const nextForm = formForPlace(placeId);
-  if (forms.some((form) => form.id === nextForm)) save.form = nextForm;
+  const forcedForm = resolveXiaoqiState({ placeId }).forcedForm;
+  if (!forcedForm || !forms.some((form) => form.id === forcedForm) || save.form === forcedForm) return false;
+  save.form = forcedForm;
+  return true;
 }
 
 function formFit(formId) {
-  if (formId === save.form) {
-    return { ok: true, label: "当前", note: "现在就是这个形态" };
+  const decision = resolveXiaoqiState({ placeId: save.location });
+  if (decision.forcedForm && formId !== decision.forcedForm) {
+    return { ok: false, label: "已锁定", note: decision.reason };
   }
-  if (formId === formForPlace(save.location)) {
-    return { ok: true, label: "场景适合", note: `${getPlace().name}适合${getForm(formId).name}` };
+  if (formId === save.form) return { ok: true, label: "当前", note: "现在就是这个形态" };
+  if (formId === decision.recommendedForm) {
+    return { ok: true, label: "当前建议", note: decision.reason };
   }
   if (formId === "outdoor") {
-    const failed = canMeetNeed({ energy: 38, connection: 38 });
-    return failed.length
-      ? { ok: false, label: "稍后", note: failed[0] }
-      : { ok: true, label: "可建议", note: "适合外出和观测" };
-  }
-  if (formId === "quiet") {
-    if (save.hidden.pressure >= 32 || save.status.energy < 42 || save.status.mood < 52) {
-      return { ok: true, label: "可建议", note: "适合放慢节奏" };
+    if (!["observatory", "city"].includes(save.location)) {
+      return { ok: false, label: "到外环再换", note: "轻装外出只在观测台或地球窗口使用" };
     }
-    return { ok: true, label: "可建议", note: "可以短暂低噪" };
+    return decision.outdoorReady
+      ? { ok: true, label: "可建议", note: "精力、连接和节奏都适合短外出" }
+      : { ok: false, label: "稍后", note: "先恢复精力和连接，再考虑外出" };
   }
-  return { ok: true, label: "可建议", note: "适合日常起居" };
+  if (formId === "quiet") return { ok: true, label: "可建议", note: decision.recovery ? "现在适合放慢节奏" : "可以主动切到低噪节奏" };
+  return { ok: true, label: "可建议", note: decision.recovery ? "先保持轻松日常" : "适合起居和小事" };
 }
 
 function getWeather() {
@@ -1382,6 +1453,69 @@ function isDailyFull() {
   return completedActionIds().length >= 3;
 }
 
+function formatRhythmWait(milliseconds) {
+  return `${Math.max(1, Math.ceil(milliseconds / 60000))}分钟`;
+}
+
+function nightPaceGate(now = Date.now()) {
+  const date = new Date(now);
+  const hour = date.getHours();
+  const completed = completedActionIds().length;
+  const pace = save.dailyPace || {};
+  const firstActionAt = Math.max(0, Number(pace.firstActionAt || 0));
+  const lastActionAt = Math.max(0, Number(pace.lastActionAt || 0));
+  const inBedtimeWindow = hour >= NIGHT_OPEN_HOUR || hour < DAILY_RESET_HOUR;
+
+  if (!inBedtimeWindow) {
+    return {
+      canConfirm: false,
+      phase: "daytime",
+      title: "晚安还没到",
+      summary: `现在是${timeLabel()}，晚安会在今晚20:00后开放。`,
+      detail: completed >= 3 ? "今天已经安排了三段日常，先留一点空白；日志和轻休息仍然可以慢慢做。" : "先按现实生活的节奏陪筱七做一两件小事，晚上再自然收尾。",
+      nextStep: "今晚20:00后再回来确认晚安。",
+    };
+  }
+
+  if (firstActionAt && now - firstActionAt < NIGHT_MIN_SESSION_MS) {
+    const remaining = NIGHT_MIN_SESSION_MS - (now - firstActionAt);
+    return {
+      canConfirm: false,
+      phase: "settling",
+      title: "先留一点空白",
+      summary: `刚开始陪筱七不久，再过${formatRhythmWait(remaining)}再确认晚安。`,
+      detail: "不把连续点按立刻算成一天结束；可以先看看日志、休息一下，或者晚点再回来。",
+      nextStep: `再过${formatRhythmWait(remaining)}可确认晚安。`,
+    };
+  }
+
+  if (completed >= 2 && lastActionAt && now - lastActionAt < NIGHT_MIN_ACTION_GAP_MS) {
+    const remaining = NIGHT_MIN_ACTION_GAP_MS - (now - lastActionAt);
+    return {
+      canConfirm: false,
+      phase: "cooldown",
+      title: "让今天慢一点落下",
+      summary: `刚完成一段日常，再留${formatRhythmWait(remaining)}给筱七缓一缓。`,
+      detail: "晚安不是完成按钮；留一点现实时间，今天的记录和状态才会自然沉下来。",
+      nextStep: `再过${formatRhythmWait(remaining)}可确认晚安。`,
+    };
+  }
+
+  return {
+    canConfirm: true,
+    phase: "ready",
+    title: "可以确认晚安",
+    summary: "现在是夜间节奏，可以和筱七把今天轻轻收好。",
+    detail: "确认只收好今天，不会跳过明天；凌晨3点才会把今日记录归档。",
+    nextStep: "现在可以确认晚安。",
+  };
+}
+
+function noteDailyActionPace(now = Date.now()) {
+  if (!save.dailyPace || typeof save.dailyPace !== "object") save.dailyPace = { firstActionAt: 0, lastActionAt: 0 };
+  if (!save.dailyPace.firstActionAt) save.dailyPace.firstActionAt = now;
+  save.dailyPace.lastActionAt = now;
+}
 function closingActionId() {
   return ["rest", "memory", "tidy"].find((actionId) => !save.done?.[actionId]) || "rest";
 }
@@ -1464,14 +1598,27 @@ function weatherActionHint(actionId = "") {
 
 function actionLimitReason(action, actionId = "") {
   if (save.done?.[actionId]) return "今天已经记录过";
-  if (isDailyFull() && !["rest", "memory", "tidy"].includes(actionId)) return "今天已经安排了三段日常，适合收尾";
-  if (save.hidden.pressure > 82 && !["low", "light"].includes(action.intensity)) return "心情电波偏紧";
+  if (save.done?.nightReview) return "今晚已收尾，明天再继续";
+  const care = resolveXiaoqiState({ placeId: action?.place || save.location, action, actionId });
+  if (recentOutcomeCount(actionId, "refuse") >= 2) return "这件事刚被婉拒过，先给她一点恢复时间";
+  if (care.hardRecovery && !recoveryActionIds().includes(actionId)) return care.reason;
+  if (isDailyFull() && !["rest", "memory", "tidy"].includes(actionId)) return "今天已经安排了三段日常，先留一点空白";
   if (weatherActionTone(actionId) === "block") return weatherActionHint(actionId);
   const locationReason = actionLocationReason(action);
   if (locationReason) return locationReason;
   const failed = canMeetNeed(action.min);
   if (failed.length) return failed[0];
   return "";
+}
+
+function recordNegotiation(actionId, outcome, reason = "") {
+  if (!save.negotiation) save.negotiation = { lastActionId: "", lastOutcome: "", lastReason: "", recent: [], restNeeded: false };
+  const entry = { actionId, outcome, reason, at: Date.now() };
+  save.negotiation.lastActionId = actionId;
+  save.negotiation.lastOutcome = outcome;
+  save.negotiation.lastReason = reason;
+  save.negotiation.recent = [entry, ...(save.negotiation.recent || [])].slice(0, 12);
+  save.negotiation.restNeeded = outcome === "refuse" && !recoveryActionIds().includes(actionId) ? true : outcome === "accept" && recoveryActionIds().includes(actionId) ? false : Boolean(save.negotiation.restNeeded);
 }
 
 function lightAlternativeActionId(currentActionId = "") {
@@ -1508,10 +1655,11 @@ function statusHint(key) {
 function rhythmInfo() {
   const completed = completedActionIds().length;
   if (completed >= 3) {
+    const nightGate = nightPaceGate();
     return {
-      title: "收尾",
-      note: "今天先收住，留给日志和晚安。",
-      guide: "适合记录、整理，或直接进入晚安。",
+      title: nightGate.canConfirm ? "收尾" : "留白",
+      note: nightGate.canConfirm ? "今天可以慢慢收好，等你主动确认晚安。" : nightGate.summary,
+      guide: nightGate.canConfirm ? "适合记录、整理，或确认晚安。" : nightGate.nextStep,
     };
   }
   if (save.status.energy < 36) {
@@ -1548,7 +1696,6 @@ function rhythmInfo() {
     guide: "适合整理、散步或写一句日志。",
   };
 }
-
 function rhythmWord() {
   return rhythmInfo().title;
 }
@@ -1752,7 +1899,7 @@ function actionImpactHtml(action) {
 
 function actionReadiness(actionId) {
   if (save.done?.[actionId]) {
-    return { label: "已收好", tone: "done", hint: "今天已经收好", reason: "今天已经记录过" };
+    return { label: "已完成", tone: "done", hint: "今天已完成", reason: "今天已经记录过" };
   }
 
   const action = actions[actionId];
@@ -1791,18 +1938,18 @@ function actionButtonState(actionId, isMain = false) {
           ? "light"
           : "ready";
   const textMap = {
-    done: isMain ? "主星卡已收好" : "已收好",
-    move: isMain ? "去地图选择地点" : "去地图",
-    blocked: "看原因",
-    light: isMain ? `短路线：${action.label}` : "走短线",
-    ready: isMain ? `从这里开始` : "采用安排",
+    done: "已完成",
+    move: "去地图",
+    blocked: "查看原因",
+    light: "短路线",
+    ready: "建议行动",
   };
   const ariaMap = {
-    done: `${action.label}今天已经收好`,
+    done: `${action.label}今天已经完成`,
     move: `${action.label}需要先到${mapPlaceName}，点一下会打开地图路线`,
     blocked: `${action.label}现在不太适合，点一下看看筱七的理由`,
-    light: `${action.label}可以改成短路线`,
-    ready: `采用${action.label}安排`,
+    light: `${action.label}按短路线建议`,
+    ready: `建议筱七进行${action.label}`,
   };
   return {
     state,
@@ -1824,6 +1971,20 @@ function renderScheduleActionCard(actionId, featuredIds = new Set(), mainActionI
   const cardStateClass = button.state === "blocked" ? "blocked" : button.state;
   const weatherFit = weatherFitLabelForAction(actionId);
   const weatherFitClass = weatherFitClassForAction(actionId);
+  const blocked = button.state === "blocked";
+  const nightGate = nightPaceGate();
+  const shouldCloseDay =
+    blocked &&
+    !save.done?.nightReview &&
+    isDailyFull() &&
+    !["rest", "memory", "tidy"].includes(actionId);
+  const alternativeId = blocked && !shouldCloseDay ? lightAlternativeActionId(actionId) : "";
+  const reasonText = blocked ? readiness.reason || readiness.hint || "筱七现在想先按自己的节奏来。" : "";
+  const nextStepText = shouldCloseDay
+    ? nightGate.nextStep
+    : alternativeId
+      ? `先试试「${actions[alternativeId].label}」`
+      : "先停一会儿，等状态恢复后再看。";
 
   return `
     <article class="schedule-action ${cardStateClass} ${isMain ? "featured" : ""}" style="--group-color:${statusMeta[group.id].color}; --group-rgb:${statusRgb(group.id)}" data-schedule-target="${actionId}" data-action-card-state="${button.state}">
@@ -1841,6 +2002,22 @@ function renderScheduleActionCard(actionId, featuredIds = new Set(), mainActionI
       <div class="impact-row" aria-label="${action.label}的状态影响">
         ${actionImpactHtml(action)}
       </div>
+      ${
+        blocked
+          ? `<section class="action-reason" id="actionReason-${actionId}" data-action-reason="${actionId}" tabindex="-1" aria-label="${action.label}暂不执行的原因">
+               <strong>筱七的理由</strong>
+               <p>${reasonText}</p>
+               <span>下一步：${nextStepText}</span>
+               ${
+                 shouldCloseDay
+                   ? `<button class="reason-next close-day" type="button" data-action-reason-night>${nightGate.canConfirm ? "查看今日收尾" : "查看节奏说明"}</button>`
+                   : alternativeId
+                     ? `<button class="reason-next" type="button" data-action-reason-next="${alternativeId}">查看${actions[alternativeId].label}</button>`
+                     : ""
+               }
+             </section>`
+          : ""
+      }
       <div class="action-footer">
         <div class="action-place">
           <span>${place.name}</span>
@@ -1883,19 +2060,37 @@ function canMeetNeed(need = {}) {
 }
 
 function evaluateAction(action, actionId = "", options = {}) {
+  if (save.done?.nightReview && !save.done?.[actionId]) return "later";
+  const care = resolveXiaoqiState({ placeId: action?.place || save.location, action, actionId });
+  if (recentOutcomeCount(actionId, "refuse") >= 2) return "later";
+  if (care.hardRecovery && !recoveryActionIds().includes(actionId)) return "refuse";
   if (!options.ignoreDailyLimit && isDailyFull() && !["rest", "memory", "tidy"].includes(actionId)) return "later";
-  if (save.hidden.pressure > 82 && !["low", "light"].includes(action.intensity)) return "refuse";
   const weatherTone = weatherActionTone(actionId);
   if (weatherTone === "block") return "later";
   if (!options.ignoreLocation && action?.place && action.place !== save.location) return "move";
 
   const failed = canMeetNeed(action.min);
-  if (!failed.length) return "accept";
+  if (!failed.length) {
+    if (care.recovery && !care.recoveryAction && action.intensity === "medium") return "lighter";
+    return "accept";
+  }
 
   const energyGap = (action.min?.energy || 0) - save.status.energy;
   const connectionGap = (action.min?.connection || 0) - save.status.connection;
   if (energyGap > 18 || connectionGap > 20) return "later";
   return "lighter";
+}
+
+function focusActionReason(actionId) {
+  const target = document.querySelector(`[data-action-reason="${actionId}"]`);
+  if (!target) return false;
+  const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".action-reason-focus").forEach((item) => item.classList.remove("action-reason-focus"));
+  target.classList.add("action-reason-focus");
+  scrollScheduleTargetIntoView(target, prefersReducedMotion);
+  target.focus({ preventScroll: true });
+  setTimeout(() => target.classList.remove("action-reason-focus"), prefersReducedMotion ? 900 : 2200);
+  return true;
 }
 
 function showActionAdvice(actionId) {
@@ -1904,7 +2099,8 @@ function showActionAdvice(actionId) {
   const reason = actionLimitReason(action, actionId);
   const line = `${action.label}先放在桌边。${reason ? `筱七的理由是：${reason}。` : ""}${alternativeCopy(actionId)}`;
   setSpeech(line);
-  showToast("星卡轻轻亮起，先看她的理由。");
+  const focused = focusActionReason(actionId);
+  showToast(focused ? "已定位到原因和下一步。" : "星卡轻轻亮起，先看她的理由。");
 }
 
 function homeActionPreviewCopy(actionId) {
@@ -1999,10 +2195,10 @@ function runAction(actionId) {
   if (!action) return;
 
   if (save.done?.[actionId]) {
-    const line = `${action.label}今天已收好，不需要重复。${alternativeCopy(actionId)}`;
+    const line = `${action.label}今天已完成，不需要重复。${alternativeCopy(actionId)}`;
     setSpeech(line);
     addFeed(line);
-    showToast("这张星卡今天已经收好。");
+    showToast("这张星卡今天已完成。");
     persistAndRender();
     return;
   }
@@ -2011,7 +2207,7 @@ function runAction(actionId) {
   const reason = actionLimitReason(action, actionId);
   if (result === "move") {
     selectedMapPlaceId = action.place;
-    const line = `${action.label}要在${getPlace(action.place).name}进行。筱七仍在${getPlace().name}，先到地图点亮路线。`;
+    const line = `${action.label}要在${getPlace(action.place).name}进行。筱七当前仍在${getPlace().name}，先到地图点亮路线。`;
     setSpeech(line);
     addFeed(line);
     addHidden({ autonomy: 2 });
@@ -2027,9 +2223,12 @@ function runAction(actionId) {
   setSpeech(line);
   addFeed(line);
 
+  recordNegotiation(actionId, result, reason);
+
   if (result === "accept" || result === "lighter") {
     const scale = (result === "lighter" ? 0.55 : 1) * formSupportForAction(action);
     notePlaceVisit(save.location);
+    noteDailyActionPace();
     addStatus(scaleObject(action.impact, scale));
     addStatus(weatherStatusDelta(actionId, result));
     addHidden(scaleObject(action.hidden, scale));
@@ -2079,15 +2278,16 @@ function scaleObject(obj = {}, scale) {
 function placeReadiness(place) {
   const weather = getWeather();
   const weatherTone = weatherPlaceTone(place.id, weather);
-  if (place.id === save.location) return { label: "在这里", state: "current" };
-  if (weatherTone === "block") return { label: weather.blockLabel || "低亮", state: "later" };
-  if (weatherTone === "slow") return { label: "慢行", state: "light" };
-  if (weatherTone === "good") return { label: "天气适合", state: "ok" };
-  if (place.id === "sleep" || place.id === "nutrition" || place.id === "garden") return { label: "适合", state: "ok" };
-  if (isNight() && ["knowledge", "city", "observatory"].includes(place.id)) return { label: "稍后", state: "later" };
-  if (save.status.energy < 28 && ["knowledge", "city", "observatory"].includes(place.id)) return { label: "轻一点", state: "light" };
-  if (save.status.connection < 36 && ["city", "observatory"].includes(place.id)) return { label: "稍后", state: "later" };
-  return { label: "适合", state: "ok" };
+  const care = resolveXiaoqiState({ placeId: place.id });
+  if (place.id === save.location) return { label: "在这里", state: "current", care };
+  if (weatherTone === "block") return { label: weather.blockLabel || "低亮", state: "later", care };
+  if (isNight() && ["knowledge", "city", "observatory"].includes(place.id)) return { label: "稍后", state: "later", care };
+  if (care.hardRecovery && ["knowledge", "city", "observatory"].includes(place.id)) return { label: "先恢复", state: "later", care };
+  if (care.blocksOutdoor) return { label: "短停协商", state: "light", care };
+  if (weatherTone === "slow") return { label: "慢行", state: "light", care };
+  if (weatherTone === "good") return { label: "天气适合", state: "ok", care };
+  if (place.id === "sleep" || place.id === "nutrition" || place.id === "garden") return { label: "适合", state: "ok", care };
+  return { label: "适合", state: "ok", care };
 }
 function travelTo(placeId) {
   pendingMapTravelPlaceId = null;
@@ -2152,6 +2352,7 @@ function confirmMapTravel() {
 }
 
 function proposeForm(formId) {
+  syncFormToPlace(save.location);
   const form = getForm(formId);
   const fit = formFit(form.id);
   if (!fit.ok) {
@@ -2159,18 +2360,68 @@ function proposeForm(formId) {
     setSpeech(line);
     addFeed(line);
     addHidden({ autonomy: 2 });
-    showToast("她保留了今天的形态节奏。");
+    showToast("已定位到形态限制和当前建议。");
   } else {
     save.form = form.id;
-    const line = `筱七接受了${form.name}的建议。她还是她，只是换成更适合今天的样子。`;
+    const line = `筱七现在换成${form.name}。${form.desc}`;
     setSpeech(line);
     addFeed(line);
     addHidden({ autonomy: 2, rhythm: 2 });
     showToast("形态信号已贴合今天的状态。");
   }
   persistAndRender();
+  if (!fit.ok) {
+    requestAnimationFrame(() => {
+      const target = document.querySelector(`[data-form-reason="${form.id}"]`);
+      if (!target) return;
+      target.classList.add("form-reason-focus");
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+      target.focus({ preventScroll: true });
+      setTimeout(() => target.classList.remove("form-reason-focus"), 2200);
+    });
+  }
 }
 
+function openNightDialog(trigger = document.activeElement) {
+  const dialog = document.getElementById("nightDialog");
+  if (!dialog || save.done?.nightReview) return;
+  nightDialogTrigger = trigger instanceof HTMLElement ? trigger : null;
+  const completed = completedActionIds().length;
+  const pending = Object.keys(actions).filter((actionId) => !save.done?.[actionId] && !["rest", "memory", "tidy"].includes(actionId));
+  const gate = nightPaceGate();
+  const canConfirm = gate.canConfirm;
+  dialog.classList.remove("hidden");
+  document.body.classList.add("dialog-open");
+  dialog.innerHTML = `
+    <div class="night-dialog-card" role="dialog" aria-modal="true" aria-labelledby="nightDialogTitle" aria-describedby="nightDialogSummary">
+      <div>
+        <span>${canConfirm ? "今日收尾" : "现实节奏"}</span>
+        <h2 id="nightDialogTitle">${canConfirm ? "和筱七确认晚安" : gate.title}</h2>
+        <p>${gate.detail}</p>
+      </div>
+      <div class="night-summary" id="nightDialogSummary" aria-label="晚安前的今日状态">
+        <strong>今天已完成 ${completed} 段日常</strong>
+        <span>${pending.length ? "其余安排会留到明天，不会算作失败。" : "今天的安排已经收好。"}</span>
+        <span>${gate.summary}</span>
+      </div>
+      <div class="night-dialog-actions">
+        <button class="ghost" type="button" data-night-close>${canConfirm ? "暂不收尾" : "知道了"}</button>
+        ${canConfirm ? '<button type="button" data-night-confirm>确认晚安</button>' : ""}
+      </div>
+    </div>
+  `;
+  requestAnimationFrame(() => dialog.querySelector(canConfirm ? "[data-night-confirm]" : "[data-night-close]")?.focus());
+}
+function closeNightDialog() {
+  const dialog = document.getElementById("nightDialog");
+  if (!dialog) return;
+  dialog.classList.add("hidden");
+  dialog.innerHTML = "";
+  document.body.classList.remove("dialog-open");
+  const trigger = nightDialogTrigger;
+  nightDialogTrigger = null;
+  if (trigger?.isConnected) requestAnimationFrame(() => trigger.focus());
+}
 function advanceNight() {
   if (save.done?.nightReview) {
     setSpeech("晚安回顾今天已经留在日志里了。筱七会按自己的节奏休息，凌晨3点把今天轻轻归档。");
@@ -2179,21 +2430,22 @@ function advanceNight() {
     return;
   }
 
+  const gate = nightPaceGate();
+  if (!gate.canConfirm) {
+    setSpeech(`${gate.title}。${gate.detail}`);
+    showToast(gate.nextStep);
+    openNightDialog(nightDialogTrigger || document.activeElement);
+    return;
+  }
+
+  closeNightDialog();
   save.location = "sleep";
   selectedMapPlaceId = save.location;
   syncFormToPlace("sleep");
-  addStatus({
-    energy: 18,
-    mood: 6,
-    life: 4,
-    connection: 2,
-  });
+  addStatus({ energy: 18, mood: 6, life: 4, connection: 2 });
   addHidden({ pressure: -18, rhythm: 8, memoryClarity: 5 });
   addLog(
-    pickVariant(
-      nightLogVariants.texts,
-      "筱七做完了晚安回顾。她先回星眠舱休息，新的地球停留天数会在凌晨3点更新。",
-    ),
+    pickVariant(nightLogVariants.texts, "筱七做完了晚安回顾。她先回星眠舱休息，新的地球停留天数会在凌晨3点更新。"),
     pickVariant(nightLogVariants.titles, "晚安回顾"),
   );
   if (currentTab === "memory") logPanelMode = "today";
@@ -2204,7 +2456,6 @@ function advanceNight() {
   showToast("星眠舱进入低噪，今天先收住。");
   persistAndRender();
 }
-
 function persistAndRender() {
   persist();
   render();
@@ -2224,6 +2475,12 @@ function showToast(text) {
 }
 
 function render() {
+  const formWasCorrected = syncFormToPlace(save.location);
+  if (formWasCorrected) {
+    const decision = resolveXiaoqiState({ placeId: save.location });
+    setSpeech(`筱七现在在${getPlace().name}，已切换为${getForm().name}。${decision.reason}`);
+    persist();
+  }
   renderHeader();
   renderStatus();
   renderHomeActions();
@@ -2262,7 +2519,7 @@ function renderHeader() {
   document.getElementById("rhythmSummary").textContent = rhythm.title;
   document.getElementById("wishNote").textContent = todayCard.hint || todayCard.reason;
   document.getElementById("rhythmNote").textContent = rhythm.note;
-  document.getElementById("locationPrompt").textContent = `星桥天气：${weatherBrief(weather)}`;
+  document.getElementById("locationPrompt").textContent = `${todayCard.focus || todayCard.summary} · 去看今日星卡`;
   document.getElementById("earthDaysValue").textContent = `第${earthDays}天`;
   document.getElementById("resetClockText").textContent = `稳定${Math.max(1, Number(save.stableDays || 1))}天`;
   document.getElementById("earthPlaceText").textContent = commonPlaceName();
@@ -2448,7 +2705,7 @@ function renderMap() {
         <p>${
           selectedIsCurrent
             ? currentPlace.desc
-            : `${selectedPlace.desc} 筱七仍在${currentPlace.name}。`
+            : `${selectedPlace.desc} 筱七当前仍在${currentPlace.name}，路线尚未启动。`
         }</p>
       </div>
     </section>
@@ -2477,21 +2734,27 @@ function renderMapTravelDialog() {
   const place = getPlace(pendingMapTravelPlaceId);
   const readiness = placeReadiness(place);
   const blocked = readiness.state === "later";
+  const negotiated = readiness.state === "light";
+  const reason = readiness.care?.reason || (blocked ? "这条路线现在不适合。" : "这条路线可以慢一点。");
+  const alternativeId = lightAlternativeActionId();
   dialog.classList.remove("hidden");
   dialog.innerHTML = `
     <div class="map-dialog-card" role="dialog" aria-modal="false" aria-labelledby="mapDialogTitle">
       <div>
-        <span>${blocked ? "路线暂时偏低" : "建议去这里？"}</span>
+        <span>${blocked ? "路线暂时偏低" : negotiated ? "建议短停" : "建议去这里？"}</span>
         <h2 id="mapDialogTitle">${place.name}</h2>
         <p>${
           blocked
-            ? `${place.name}现在不太适合，筱七可能会先留在更轻的路线里。`
-            : `如果她接受，就让筱七从当前位置慢慢过去。`
+            ? `${reason} ${alternativeId ? `先试试「${actions[alternativeId].label}」。` : "先留在当前路线恢复。"}`
+            : negotiated
+              ? `${reason} 如果她接受，会以短停方式过去，不切换成强外出节奏。`
+              : `如果她接受，就让筱七从当前位置慢慢过去。`
         }</p>
       </div>
       <div class="map-dialog-actions">
         <button class="ghost" type="button" data-map-dialog-close>先看看</button>
-        <button type="button" data-map-dialog-confirm>${blocked ? "仍然点亮" : "点亮路线"}</button>
+        ${blocked && alternativeId ? `<button class="ghost" type="button" data-map-alternative="${alternativeId}">查看${actions[alternativeId].label}</button>` : ""}
+        <button type="button" data-map-dialog-confirm>${blocked ? "仍然点亮" : negotiated ? "短停过去" : "点亮路线"}</button>
       </div>
     </div>
   `;
@@ -2501,6 +2764,7 @@ function renderTodayCard() {
   const list = document.getElementById("scheduleList");
   const card = getTodayCard();
   const rhythm = rhythmInfo();
+  const nightGate = nightPaceGate();
   const mainAction = actions[card.action];
   const done = Boolean(save.done[card.action]);
   const completed = completedActionIds().length;
@@ -2572,14 +2836,14 @@ function renderTodayCard() {
       ${groupHtml}
     </section>
 
-    <section class="schedule-footer" aria-label="晚安回顾">
+    <section class="schedule-footer night-close-card ${save.done?.nightReview ? "done" : ""}" aria-label="今日收尾">
       <div>
-        <span>晚安回顾</span>
-        <h2>睡前只留一次回顾</h2>
-        <p>晚安会让筱七回星眠舱休息。凌晨3点会收起今日日志，并留下前24小时的简短总结。</p>
+        <span>${save.done?.nightReview ? "今晚已收好" : nightGate.canConfirm ? "今日收尾" : "现实节奏"}</span>
+        <h2>${save.done?.nightReview ? "筱七正在星眠舱休息" : nightGate.canConfirm ? "可以和筱七确认晚安" : nightGate.title}</h2>
+        <p>${save.done?.nightReview ? "今天不再接新行动，凌晨3点会把记录归档。" : nightGate.canConfirm ? "晚安不是立即跳过一天：先确认今日回顾，再让筱七回星眠舱休息。" : nightGate.summary}</p>
       </div>
       <button type="button" data-night ${save.done?.nightReview ? "disabled" : ""}>
-        ${save.done?.nightReview ? "已记录" : "记录晚安"}
+        ${save.done?.nightReview ? "已收尾" : nightGate.canConfirm ? "查看收尾" : "查看节奏"}
       </button>
     </section>
   `;
@@ -2705,6 +2969,7 @@ function renderForms() {
             <div class="meta">
               <span class="tag">${active ? "当前" : fit.label}</span>
               <span class="tag ${fit.ok ? "soft" : "warn"}">${fit.note}</span>
+              ${!fit.ok ? `<span class="form-reason" data-form-reason="${form.id}" tabindex="-1">当前建议：${getForm(resolveXiaoqiState({ placeId: save.location }).recommendedForm).name}。${fit.note}</span>` : ""}
               ${needText ? `<span class="tag warn">${needText}</span>` : ""}
             </div>
           </div>
@@ -2767,6 +3032,14 @@ function bindEvents() {
       return;
     }
 
+    const mapAlternative = event.target.closest("[data-map-alternative]");
+    if (mapAlternative) {
+      pendingMapTravelPlaceId = null;
+      renderMapTravelDialog();
+      focusScheduleAction(mapAlternative.dataset.mapAlternative);
+      return;
+    }
+
     const mapDialogConfirm = event.target.closest("[data-map-dialog-confirm]");
     if (mapDialogConfirm) {
       applyDailyResetIfNeeded();
@@ -2774,10 +3047,42 @@ function bindEvents() {
       return;
     }
 
+    const nightBackdrop = event.target.closest("#nightDialog");
+    if (nightBackdrop && event.target === nightBackdrop) {
+      closeNightDialog();
+      return;
+    }
+
+    const nightClose = event.target.closest("[data-night-close]");
+    if (nightClose) {
+      closeNightDialog();
+      return;
+    }
+
+
+    const nightConfirm = event.target.closest("[data-night-confirm]");
+    if (nightConfirm) {
+      applyDailyResetIfNeeded();
+      advanceNight();
+      return;
+    }
+
     const night = event.target.closest("[data-night]");
     if (night) {
       applyDailyResetIfNeeded();
-      advanceNight();
+      openNightDialog(night);
+      return;
+    }
+
+    const actionReasonNight = event.target.closest("[data-action-reason-night]");
+    if (actionReasonNight) {
+      openNightDialog(actionReasonNight);
+      return;
+    }
+
+    const actionReasonNext = event.target.closest("[data-action-reason-next]");
+    if (actionReasonNext) {
+      focusScheduleAction(actionReasonNext.dataset.actionReasonNext);
       return;
     }
 
@@ -2785,8 +3090,8 @@ function bindEvents() {
     if (action) {
       applyDailyResetIfNeeded();
       if (action.dataset.actionState === "blocked") {
-        showActionAdvice(action.dataset.action);
         persistAndRender();
+        requestAnimationFrame(() => showActionAdvice(action.dataset.action));
         return;
       }
       runAction(action.dataset.action);
@@ -2819,6 +3124,10 @@ function bindEvents() {
     }
   });
 
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && !document.getElementById("nightDialog")?.classList.contains("hidden")) closeNightDialog();
+  });
+
   document.getElementById("resetBtn").addEventListener("click", () => {
     if (!confirm("让星居从第一天重新亮起？")) return;
     save = defaultSave();
@@ -2830,7 +3139,6 @@ function bindEvents() {
     showToast("星居记录已重新点亮。");
   });
 
-  document.getElementById("newDayBtn").addEventListener("click", advanceNight);
 }
 
 applyDailyResetIfNeeded();

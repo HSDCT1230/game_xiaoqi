@@ -9,7 +9,8 @@
 - `app.js`：状态、地图、行动、记忆和本地存档逻辑
 - `assets/avatars/xiaoqi-standard.webp`：标准日常形态主视觉
 - `assets/avatars/xiaoqi-quiet-clean.webp`：充盈疗愈形态主视觉，对应 `xiaoqi3.png`，已做边缘收白处理
-- `assets/avatars/xiaoqi-outdoor.webp`：轻装外出形态主视觉，对应 `xiaoqi5.png`
+- `assets/avatars/xiaoqi-outdoor.webp`：轻装外出形态主视觉，对应 `xiaoqi6.png`
+- `assets/ui/wardrobe-display.png`：形态页标准服装展示图
 - `assets/icons/`：PWA 图标
 - `docs/gameplay-design.md`：玩法策划案
 - `docs/reference/mobile-gemsin-style-cdp.png`：参考游戏 App 风格后的移动端验收截图
@@ -18,7 +19,7 @@
 
 - 视觉风格：参考 Gemsin 游戏 App 的深色界面、双列卡片、玩家状态胶囊和悬浮底部导航，并改造成筱七数字人养成主题。
 - 色彩规范：遵循 `XOLOme-常用VI规范.pdf`，使用 XOLO 绿 `#6EC73B`、基础黑 `#333333`、白 `#FFFFFF`，辅助色为红 `#FF595F`、橙 `#FF8F00`、蓝 `#4589D6`、紫 `#724E9B`。
-- 当前构建：`20260709-log-v57`。如果浏览器或 WebView 仍显示旧版，先打开 `http://127.0.0.1:8765/clear-cache.html` 清理旧 service worker 缓存，再进入新版。
+- 当前构建：`20260710-wardrobe-v61`。如果浏览器或 WebView 仍显示旧版，先打开 `http://127.0.0.1:8765/clear-cache.html` 清理旧 service worker 缓存，再进入新版。
 - 星居首页：按当前地点和行动状态显示筱七形态、当前地点、星桥天气、今日小愿望、当前节奏、状态栏和今日小事建议预览；今日小愿望和当前节奏升级为“标题 + 说明”的每日生活引导，今日小事只查看不执行。
 - 展示区背景：星居筱七展示区改为低噪舱壁和缓动线条，地图展示区降低网格和轨道强度，避免背景抢人物或地点节点。
 - 状态系统：前台展示生命能量、心情电波、休闲星居、星际连接 4 类状态。
