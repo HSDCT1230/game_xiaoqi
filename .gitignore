@@ -21,3 +21,10 @@ preview-*.png
 Thumbs.db
 .idea/
 .vscode/
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+.env*
+!.env.example
