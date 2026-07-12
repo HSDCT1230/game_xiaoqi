@@ -1,9 +1,69 @@
-const BUILD_VERSION = "20260710-home-color-v71";
+const BUILD_VERSION = "20260713-place-bgm-v84";
 const STORAGE_KEY = "xiaoqi-star-home-save-v3-lite";
 const DAILY_RESET_HOUR = 3;
 const NIGHT_OPEN_HOUR = 20;
 const NIGHT_MIN_SESSION_MS = 12 * 60 * 1000;
 const NIGHT_MIN_ACTION_GAP_MS = 5 * 60 * 1000;
+const AUDIO_BASE_PATH = "assets/audio/";
+const audioSettings = {
+  uiTap: {
+    label: "轻触按钮",
+    file: "sfx/ui-interface/Audio/glass_002.ogg",
+    volume: 0.16,
+  },
+  dialogClose: {
+    label: "关闭弹窗",
+    file: "sfx/ui-interface/Audio/minimize_009.ogg",
+    volume: 0.12,
+  },
+  softPrompt: {
+    label: "柔和提示",
+    file: "sfx/ui-interface/Audio/drop_001.ogg",
+    volume: 0.1,
+  },
+  phraseCollect: {
+    label: "短句收藏",
+    file: "sfx/open-game-art-ui/ui_ogg/chimes.ogg",
+    volume: 0.12,
+  },
+  routeOpen: {
+    label: "路线打开",
+    file: "sfx/ui-interface/Audio/confirmation_004.ogg",
+    volume: 0.14,
+  },
+};
+const bgmSettings = {
+  homeDaily: {
+    label: "星居日常",
+    file: "bgm/home-daily/slow-stride-loop.ogg",
+    volume: 0.18,
+  },
+  homeNight: {
+    label: "星眠晚间",
+    file: "bgm/home-night/heavenly-loop.ogg",
+    volume: 0.15,
+  },
+  nutritionCabin: {
+    label: "营养舱",
+    file: "bgm/relaxed-places/elevate-soft-piano.ogg",
+    volume: 0.12,
+  },
+  emotionGarden: {
+    label: "情绪花园",
+    file: "bgm/relaxed-places/a-new-town.mp3",
+    volume: 0.11,
+  },
+  mapSpace: {
+    label: "地图观测",
+    file: "bgm/map-space/out-there.ogg",
+    volume: 0.14,
+  },
+  earthWindow: {
+    label: "地球窗口",
+    file: "bgm/hidden-route/cathedral-forest-ambient-loop.ogg",
+    volume: 0.12,
+  },
+};
 
 const weatherPool = [
   {
@@ -83,11 +143,11 @@ const weatherPool = [
     label: "暗域静场",
     short: "暗域静场",
     summary: "静场",
-    daily: "星桥天气：暗域静场。远端通信层主动收束，外环和近地接口低亮，适合留在星居内层恢复和整理。",
-    note: "远端通信层收束，外环和近地接口会变低亮。",
+    daily: "星桥天气：暗域静场。远端通信层主动收束，外环和近地接口收光，适合留在星居内层恢复和整理。",
+    note: "远端通信层收束，外环和近地接口会暂时收光。",
     effect: "外环路线偏低，内层整理和休息更合适。",
     scheduleNote: "今天不适合追远端消息，先照顾星居内侧。",
-    mapNote: "外环和近地接口低亮，内层路线更稳。",
+    mapNote: "外环和近地接口收光，内层路线更稳。",
     quiet: true,
     blockLabel: "静场",
     goodActions: ["rest", "tidy", "memory", "garden"],
@@ -185,7 +245,7 @@ const weatherPool = [
     note: "冷色粒子停在低轨窗外，外出收益不高。",
     effect: "外出收益偏低，记录和休息更稳。",
     scheduleNote: "今天适合把注意力收回生活本身。",
-    mapNote: "外环低亮，内层整理和记录更稳定。",
+    mapNote: "外环收光，内层整理和记录更稳定。",
     quiet: true,
     goodActions: ["memory", "rest", "tidy"],
     softActions: ["garden", "meal"],
@@ -274,7 +334,7 @@ const weatherPool = [
     cautionStatus: { connection: -3 },
     cautionReason: "外层护盾有带电杂讯，地球窗口不适合打开",
     logNote: "等离子雪让外环变嘈杂，筱七把注意力留给内层记录。",
-    event: "等离子雪让内层记录更稳，外环和地球窗口先低亮。",
+    event: "等离子雪让内层记录更稳，外环和地球窗口先收光。",
   },
   {
     id: "neutrinoWhisper",
@@ -390,51 +450,128 @@ const places = [
   {
     id: "hall",
     name: "星图中庭",
-    desc: "星居核心区，筱七在这里确认今日状态、记录生活节奏，并接入星桥信号。",
+    desc: [
+      "星居核心区，筱七在这里确认今日状态、记录生活节奏，并接入星桥信号。",
+      "星居最安稳的中心点，灯带会把今天的心情、体能和连接状态排成一小圈。",
+      "所有路线都会回到这里。筱七常在中庭停一下，确认今天不用急着做很多事。",
+      "这里像一张很小的生活坐标纸，记录她醒来、整理、写下今日第一句话。",
+      "中庭不负责催促，只负责把今天的节奏轻轻摆正。",
+    ],
     tags: ["节奏校准", "生活记录"],
-    travel: "中庭灯带按序亮起，她先把今天的状态校准好。",
+    travel: [
+      "中庭灯带按序亮起，她先把今天的状态校准好。",
+      "她回到星图中庭，先让状态栏慢慢稳定，再决定下一步。",
+      "中庭把几条柔光线收成圆环，筱七在中心站了一会儿。",
+      "她轻轻点亮中庭记录，把今天的起点放在最容易找到的位置。",
+    ],
   },
   {
     id: "sleep",
     name: "星眠舱",
-    desc: "低噪恢复舱，柔和声场会降低信息负荷，让筱七完成休息和夜间归档。",
+    desc: [
+      "低噪恢复舱，柔和声场会降低信息负荷，让筱七完成休息和夜间归档。",
+      "这里会把外界提示声压到很远，只留下足够安心的白噪和边灯。",
+      "星眠舱不等同离线，它只是让筱七把自己从高负荷里慢慢拿回来。",
+      "舱壁像一层安静滤镜，适合短休、晚间收尾和不解释的沉默。",
+      "如果今天太满，星眠舱会先替她把灯降下来。",
+    ],
     tags: ["低噪恢复", "夜间归档"],
-    travel: "星眠舱降到低噪，她把外界讯号暂时调轻。",
+    travel: [
+      "星眠舱降到低噪，她把外界讯号暂时调轻。",
+      "她走进星眠舱，舱门没有完全合上，只把噪声留在外面。",
+      "星眠舱亮起一圈很淡的边灯，提示今天可以先恢复。",
+      "她把通知调成低频，靠着舱壁坐了一会儿。",
+    ],
   },
   {
     id: "nutrition",
     name: "营养舱",
-    desc: "生命补给区，会根据筱七的体能曲线提示轻食、水分和能量补给。",
+    desc: [
+      "生命补给区，会根据筱七的体能曲线提示轻食、水分和能量补给。",
+      "这里不会给她排满菜单，只会把今天最适合的一口热饮递出来。",
+      "营养舱像一个很会看时机的小厨房，先照顾身体，再谈远方。",
+      "当生命能量偏低时，补给光会从杯底慢慢亮起。",
+      "这里负责提醒她：起居不是任务，是能量回来的入口。",
+    ],
     tags: ["生命补给", "水分同步"],
-    travel: "营养舱完成轻补给校准，她先把身体节奏接稳。",
+    travel: [
+      "营养舱完成轻补给校准，她先把身体节奏接稳。",
+      "她接过温杯，小口喝完，再把杯沿对齐放回托盘。",
+      "补给光亮了一小段，筱七的动作比刚才从容一点。",
+      "营养舱只开了轻量模式，今天从不催促的早餐开始。",
+    ],
   },
   {
     id: "garden",
     name: "情绪花园",
-    desc: "情绪调频区，低亮光带和缓步路线会削弱外界噪声，让心情电波慢慢稳定。",
-    tags: ["情绪调频", "低亮步道"],
-    travel: "花园光带降到低频，她沿着安静路线慢慢同步呼吸。",
+    desc: [
+      "情绪调频区，暗光带和缓步路线会削弱外界噪声，让心情电波慢慢稳定。",
+      "花园不追求漂亮事件，只提供一条可以慢慢走完的安静路线。",
+      "这里的叶片会过滤掉尖锐提示，留下适合独处的一点风。",
+      "心情电波起伏时，花园会把路线缩短，让她走到刚好为止。",
+      "花园边缘有一排暗光带，适合把今天放松一点。",
+    ],
+    tags: ["情绪调频", "暗光步道"],
+    travel: [
+      "花园光带降到低频，她沿着安静路线慢慢同步呼吸。",
+      "她走进情绪花园，先让脚步变慢，再让心情跟上。",
+      "花园没有安排终点，筱七只沿着光带走了一小圈。",
+      "她在叶影旁停了一会儿，把今天的噪声放低。",
+    ],
   },
   {
     id: "knowledge",
     name: "知识塔",
-    desc: "轻量资料塔，筱七在这里读取地球样本，系统会控制信息量避免过载。",
+    desc: [
+      "轻量资料塔，筱七在这里读取地球样本，系统会控制信息量避免过载。",
+      "知识塔不是刷题区，只打开一面资料屏，让她读一点就够。",
+      "这里收藏地球词汇、生活样本和一小段可以明天再看的注释。",
+      "资料会被切成很薄的片，避免一下子落满整个房间。",
+      "当好奇心亮起时，知识塔会递来一页清楚但不沉重的内容。",
+    ],
     tags: ["地球样本", "轻量读取"],
-    travel: "知识塔只开启一面资料屏，读取量保持在轻负荷。",
+    travel: [
+      "知识塔只开启一面资料屏，读取量保持在轻负荷。",
+      "她把资料屏调到半亮，只读今天能接住的一小段。",
+      "知识塔递出一张薄薄的资料页，筱七看完就收好。",
+      "她把新词存进资料夹，没有继续打开更多窗口。",
+    ],
   },
   {
     id: "observatory",
     name: "观测台",
-    desc: "外环观测位，通过短时星桥窗口接收微光与远端讯号，适合短暂停留。",
+    desc: [
+      "外环观测位，通过短时星桥窗口接收微光与远端讯号，适合短暂停留。",
+      "这里能看到远处信号亮一下，但不会要求她一直守着。",
+      "观测台适合收一段微光、听一小截低鸣，然后及时回到星居。",
+      "外环风声更清楚，所以系统会提醒她把停留时间缩短。",
+      "当星桥有回应时，观测台只开一扇很窄的窗。",
+    ],
     tags: ["星桥微光", "远端讯号"],
-    travel: "观测窗短暂展开，她只接收一段清晰的远端讯号。",
+    travel: [
+      "观测窗短暂展开，她只接收一段清晰的远端讯号。",
+      "她来到观测台，窗沿亮了一瞬，又主动降回低频。",
+      "远处信号像一根细线经过，筱七只把它记下来，没有追。",
+      "观测台打开短时窗口，她看见微光后就准备返回。",
+    ],
   },
   {
     id: "city",
     name: "地球窗口",
-    desc: "近地影像接口，短暂打开地球画面，让筱七观察真实生活样本再返回星居。",
+    desc: [
+      "近地影像接口，短暂打开地球画面，让筱七观察真实生活样本再返回星居。",
+      "窗口里不一定有大事件，可能只是一盏路灯、一条街和普通天气。",
+      "这里连接得更远，也更容易过载，所以每次只打开一小会儿。",
+      "地球窗口会把真实生活切成轻样本，让她看见后还能顺利回来。",
+      "如果今天信号太满，窗口会主动收光，只留下侧栏影像。",
+    ],
     tags: ["近地影像", "地球样本"],
-    travel: "地球窗口低亮开启，她看完一段真实影像就收回连接。",
+    travel: [
+      "地球窗口暗光开启，她看完一段真实影像就收回连接。",
+      "她打开窗口一角，看见街灯和云层，然后把连接折回星居。",
+      "地球影像只停留了很短一会儿，筱七把它存成今日见闻。",
+      "窗口边框亮了一下，她看完普通街景就关掉高频连接。",
+    ],
   },
 ];
 
@@ -482,6 +619,183 @@ const mapLayers = [
   },
 ];
 
+const placeEchoMeta = {
+  hall: {
+    sticker: "中庭贴纸",
+    visit: [
+      "中庭灯带记住了今天的起点。",
+      "中庭把今天的第一圈光收进记录里。",
+      "她在中庭停了一下，像给今天轻轻按下书签。",
+      "星图中庭留下了一个很小的起点亮斑。",
+    ],
+    familiar: [
+      "星图中庭更容易接住日常节奏。",
+      "中庭已经知道怎样把她的状态慢慢摆正。",
+      "这里熟悉她上线后的第一段沉默。",
+      "中庭灯带会自动把今天的路线放轻一点。",
+    ],
+  },
+  sleep: {
+    sticker: "低噪贴纸",
+    visit: [
+      "星眠舱把灯降到适合休息的亮度。",
+      "低噪边灯亮了一圈，像替她把疲惫接住。",
+      "星眠舱记下她今天来过，也记下她没有被催促。",
+      "舱壁轻轻发亮，保存了一段短休的温度。",
+    ],
+    familiar: [
+      "星眠舱知道什么时候该把外界声音调低。",
+      "它已经熟悉她需要安静时的呼吸频率。",
+      "星眠舱会先降噪，再慢慢询问她还需不需要继续。",
+      "这里懂得把恢复放在安排前面。",
+    ],
+  },
+  nutrition: {
+    sticker: "温杯贴纸",
+    visit: [
+      "营养舱留下了一点温热的补给光。",
+      "温杯边缘亮了一下，记录她今天照顾过身体。",
+      "补给台把这一小口早餐收成柔和光点。",
+      "营养舱记住了她没有急着开始下一件事。",
+    ],
+    familiar: [
+      "营养舱熟悉了筱七慢慢吃东西的节奏。",
+      "它会把补给做得更轻，不把早餐变成任务。",
+      "营养舱知道她更适合先喝一点温热的东西。",
+      "这里已经懂得把身体节奏放在第一位。",
+    ],
+  },
+  garden: {
+    sticker: "花径贴纸",
+    visit: [
+      "情绪花园记住了一圈很短的步伐。",
+      "花园灯带在她走过后留下了一条暗光细线。",
+      "叶影保存了她停下来的几秒钟。",
+      "花园把今天的心情电波收得更柔和了一点。",
+    ],
+    familiar: [
+      "花园会把路线放慢一点，等她走完。",
+      "这里已经知道她不需要走很远，只要能慢下来。",
+      "花园熟悉她安静时的步速，会自动缩短路线。",
+      "它会替她留一段没有目标的散步时间。",
+    ],
+  },
+  knowledge: {
+    sticker: "资料页贴纸",
+    visit: [
+      "知识塔只亮起一面轻资料屏。",
+      "资料页翻开一角，记录她今天读过一点点。",
+      "知识塔保存了一枚很薄的地球样本。",
+      "它没有把整面资料墙打开，只留下今日关键词。",
+    ],
+    familiar: [
+      "知识塔学会了只递给她一点点资料。",
+      "它熟悉她读到刚好时停下来的方式。",
+      "知识塔会把好奇心切成轻页，不让信息漫出来。",
+      "这里懂得把学习做成短暂停留。",
+    ],
+  },
+  observatory: {
+    sticker: "微光贴纸",
+    visit: [
+      "观测台把短暂信号收进边缘光里。",
+      "观测窗亮了一瞬，像远处轻轻回了一句。",
+      "外环玻璃保存了一段很淡的微光。",
+      "观测台记住她没有久留，只看见就回来。",
+    ],
+    familiar: [
+      "观测台知道她更适合短观测。",
+      "它会把窗口开得更窄，让远方不要涌进来。",
+      "观测台熟悉她只接一段信号的节奏。",
+      "这里会提醒她：看到微光就已经够了。",
+    ],
+  },
+  city: {
+    sticker: "窗口贴纸",
+    visit: [
+      "地球窗口保存了一小段远处光影。",
+      "窗口边框亮了一下，记录一段普通街景。",
+      "地球窗口留下了路灯、云层和一小块人间颜色。",
+      "近地影像被折成很薄的一页，放进今日见闻。",
+    ],
+    familiar: [
+      "地球窗口会自己把影像开得短一点。",
+      "它熟悉她看一眼就回来的方式。",
+      "地球窗口会先过滤掉太满的消息，只留普通生活。",
+      "这里知道远方很亮，所以更要轻轻打开。",
+    ],
+  },
+};
+
+const mapSidePaths = [
+  {
+    id: "dim-corridor",
+    name: "缓息走廊",
+    placeId: "sleep",
+    anchorIds: ["hall", "sleep"],
+    x: 26,
+    y: 8,
+    label: "缓息",
+    sticker: "缓息走廊",
+    quote: [
+      "灯不需要全部亮着。",
+      "暗一点，也能找到路。",
+      "今天先把远处放远。",
+      "有些光，收起来才看得清。",
+    ],
+    text: [
+      "走廊只留下贴近地面的灯。筱七没有说话，只是放慢了一点脚步。",
+      "侧廊的高处灯带暂时熄下，只剩脚边一线微光。",
+      "她从中庭旁边的小走廊经过，声音被软软地吸进墙面。",
+      "这条路不通向新的任务，只通向一个可以慢下来的角落。",
+    ],
+  },
+  {
+    id: "earth-window-rail",
+    name: "地球窗口侧栏",
+    placeId: "city",
+    anchorIds: ["city"],
+    x: 77,
+    y: 8,
+    label: "侧栏",
+    sticker: "地球侧栏",
+    quote: [
+      "远处也有人正在过普通的一天。",
+      "普通街景也会发光。",
+      "不用靠近，也能看见生活。",
+      "世界很远，但今天只要一小格。",
+    ],
+    text: [
+      "地球窗口没有完全打开，只在侧栏露出一段普通街景。",
+      "窗口右侧亮出一条窄窄的街景栏，像偷偷折起的一页地球。",
+      "她没有打开完整影像，只看见路灯、雨棚和慢慢移动的人影。",
+      "侧栏把远处城市缩成安静小样本，不让消息涌进来。",
+    ],
+  },
+  {
+    id: "silent-observatory",
+    name: "静音观测台",
+    placeId: "observatory",
+    anchorIds: ["observatory"],
+    x: 91,
+    y: 51,
+    label: "静音",
+    sticker: "静音观测台",
+    quote: [
+      "没有消息，也是一种平静。",
+      "远方安静时，也算回应。",
+      "今天先听见空白。",
+      "不亮的信号也在场。",
+    ],
+    text: [
+      "观测台把提示音关掉，只留下很淡的一圈信号边缘。",
+      "外环没有新消息，玻璃边缘却亮着一层很轻的蓝光。",
+      "她把观测台调成静音，只让远处的空白慢慢经过。",
+      "这一次观测没有结果提示，只有一段刚好够安静的停留。",
+    ],
+  },
+];
+
 const actions = {
   meal: {
     label: "补充早餐",
@@ -493,10 +807,30 @@ const actions = {
     logTitle: "早餐没有赶时间",
     memory: "筱七补充了早餐。她说生命能量慢慢回来了。",
     lines: {
-      accept: "好呀。筱七把营养杯接过去，先补一点能量，再决定今天去哪里。",
-      lighter: "她把早餐改成短路线，只喝一点温水，不做复杂选择。",
-      later: "她想先把星居灯调亮，再去营养舱。",
-      refuse: "她现在不饿，想先安静坐一会儿。",
+      accept: [
+        "好呀。筱七把营养杯接过去，先补一点能量，再决定今天去哪里。",
+        "她点点头，把温杯捧在手心。今天先让身体醒过来，其他事慢慢排。",
+        "营养舱亮起轻补给模式。筱七说先吃一点，星居就不会空转。",
+        "她接受了这段小早餐，把第一口留给自己，也把今天的节奏放稳。",
+      ],
+      lighter: [
+        "她把早餐改成短路线，只喝一点温水，不做复杂选择。",
+        "筱七说今天先不打开完整菜单，一杯温热补给就够。",
+        "她把补给量调小，只接住身体需要的那一点，不把早餐变成任务。",
+        "营养舱只亮了一格，她小口喝完，给后面的安排留出余地。",
+      ],
+      later: [
+        "她想先把星居灯调亮，再去营养舱。",
+        "筱七摸了摸杯沿，说再等一下，等状态栏从睡意里醒过来。",
+        "她还没有准备好吃东西，想先在中庭坐一会儿。",
+        "早餐没有被取消，只是被放到下一段更舒服的时间。",
+      ],
+      refuse: [
+        "她现在不饿，想先安静坐一会儿。",
+        "筱七摇摇头，说身体还没发出早餐信号，先不勉强。",
+        "营养舱保持待机。她想保留一点空白，不马上开始补给。",
+        "她拒绝得很轻，只是说：等真正想吃的时候再去。",
+      ],
     },
   },
   tidy: {
@@ -509,10 +843,30 @@ const actions = {
     logTitle: "星居整理好了",
     memory: "筱七整理了星居灯、桌面和小物件。房间变得更舒服。",
     lines: {
-      accept: "好呀。筱七把桌面和星居灯整理了一下，房间舒服多了。",
-      lighter: "她只收拾桌面，不做大整理，让房间先轻一点。",
-      later: "她想先坐一会儿，再慢慢整理。",
-      refuse: "她想让房间先保持现在的样子。",
+      accept: [
+        "好呀。筱七把桌面和星居灯整理了一下，房间舒服多了。",
+        "她把散开的资料合上，又把中庭灯带调回常亮。星居呼吸顺了些。",
+        "筱七接受了整理建议，只收必要的地方，让房间重新适合停留。",
+        "她把小物件放回原位，像给今天腾出一块安静空地。",
+      ],
+      lighter: [
+        "她只收拾桌面，不做大整理，让房间先轻一点。",
+        "筱七把整理缩成三分钟，只归位最碍眼的东西。",
+        "她不做完整清扫，只把中庭入口留出来，让路线变清楚。",
+        "今天的整理被压成轻量模式：收一角，停一下，就好。",
+      ],
+      later: [
+        "她想先坐一会儿，再慢慢整理。",
+        "筱七看了一眼桌面，说可以整理，但现在先让自己安静几分钟。",
+        "房间还没有糟到必须立刻处理，她想晚一点再动手。",
+        "她把整理放进稍后清单，先不打断当前节奏。",
+      ],
+      refuse: [
+        "她想让房间先保持现在的样子。",
+        "筱七说这点凌乱暂时不碍事，今天先不把它改掉。",
+        "她拒绝了整理，但没有逃避，只是想保留房间正在生活的样子。",
+        "中庭灯保持原状。她说，舒服不一定等于完全整齐。",
+      ],
     },
   },
   garden: {
@@ -525,10 +879,30 @@ const actions = {
     logTitle: "花园走了一小圈",
     memory: "你没有催她，筱七在情绪花园走了一小圈。",
     lines: {
-      accept: "好呀。筱七说花园今天很安静，可以慢慢走一会儿。",
-      lighter: "她愿意去，但只走一小圈，今天别安排太满。",
-      later: "她想先把呼吸调平，再去花园。",
-      refuse: "她想留一点独处时间，晚点再说。",
+      accept: [
+        "好呀。筱七说花园今天很安静，可以慢慢走一会儿。",
+        "她把步道调成暗光模式，沿着叶影走了一小圈。",
+        "花园风声很轻。筱七愿意出去，让心情电波慢慢放平。",
+        "她接受了散步，只走到光带边缘，不给自己设终点。",
+      ],
+      lighter: [
+        "她愿意去，但只走一小圈，今天别安排太满。",
+        "筱七把散步缩成短路线，走到花园入口就可以回来。",
+        "她说花园可以去，不过今天只留十分钟给风和叶影。",
+        "步道亮起一段很短的暗光，她慢慢走完，没有继续延长。",
+      ],
+      later: [
+        "她想先把呼吸调平，再去花园。",
+        "筱七现在还不想移动，想等心情电波从尖处落下来。",
+        "花园没有关闭，只是她想稍后再让自己走进去。",
+        "她先把通知调低，等身体愿意起身时再去散步。",
+      ],
+      refuse: [
+        "她想留一点独处时间，晚点再说。",
+        "筱七说今天不一定需要散步，也可以只在原地安静一下。",
+        "她没有接下花园路线，想把这段时间留给不被安排的自己。",
+        "花园保持暗光。她轻轻拒绝，说现在想待在室内。",
+      ],
     },
   },
   observe: {
@@ -541,10 +915,30 @@ const actions = {
     logTitle: "看见星桥微光",
     memory: "筱七在观测台看到一段绿色信号，把它记成今天的星桥微光。",
     lines: {
-      accept: "好呀。筱七把观测窗打开一小会儿，我们只看一眼。",
-      lighter: "她只想看三十秒，看到微光就回来。",
-      later: "星桥现在不稳，筱七想等信号亮一点。",
-      refuse: "她今天有点累，不想追着信号跑。",
+      accept: [
+        "好呀。筱七把观测窗打开一小会儿，我们只看一眼。",
+        "她把外环窗口开到窄缝，等星桥微光从边缘经过。",
+        "观测台接住一段短信号。筱七说看见就好，不用追远。",
+        "她愿意去观测台，但提前把停留时间设得很短。",
+      ],
+      lighter: [
+        "她只想看三十秒，看到微光就回来。",
+        "筱七把观测改成轻触模式，只收一段信号边缘。",
+        "她不打开完整观测窗，只看一线微光经过。",
+        "观测台短暂亮起。她说今天只确认远方还在。",
+      ],
+      later: [
+        "星桥现在不稳，筱七想等信号亮一点。",
+        "她看了看外环噪声，觉得等一会儿再开窗更稳。",
+        "观测台可以稍后。筱七不想在信号杂的时候消耗自己。",
+        "她把这段微光放进待看列表，等连接清楚一些再去。",
+      ],
+      refuse: [
+        "她今天有点累，不想追着信号跑。",
+        "筱七拒绝了外环观测，说远方会等，不必现在追问。",
+        "观测窗保持收光。她想先把注意力留在星居内侧。",
+        "她没有打开星桥窗口，只说今天先不接远端消息。",
+      ],
     },
   },
   rest: {
@@ -557,10 +951,30 @@ const actions = {
     logTitle: "星眠舱降噪",
     memory: "筱七好好休息了一会儿。你没有把她当成一直在线的人。",
     lines: {
-      accept: "好呀。星眠舱开始降噪，筱七把今天的灯调暗了一格。",
-      lighter: "她先闭眼十分钟，不立刻入睡。",
-      later: "她还想把一条日志写完，再回星眠舱。",
-      refuse: "她还不困，但会把通知调低。",
+      accept: [
+        "好呀。星眠舱开始降噪，筱七把今天的灯调暗了一格。",
+        "她走进星眠舱，外界提示音被慢慢推远，恢复先被接住。",
+        "筱七接受了休息。舱壁亮起柔和边灯，像替她把疲惫放下。",
+        "星眠舱进入低噪，她没有立刻睡着，只先把自己放松下来。",
+      ],
+      lighter: [
+        "她先闭眼十分钟，不立刻入睡。",
+        "筱七把休息改成短暂停留，只让星眠舱降噪一小段。",
+        "她不进入完整睡眠，只靠着舱壁把能量慢慢接回一点。",
+        "星眠舱只亮半圈边灯，给她一个轻量恢复。",
+      ],
+      later: [
+        "她还想把一条日志写完，再回星眠舱。",
+        "筱七说可以休息，但想先把刚才那句记录放好。",
+        "她把休息排到稍后，等星居灯收低一点再进去。",
+        "星眠舱已经准备好，只是她还想在中庭停几分钟。",
+      ],
+      refuse: [
+        "她还不困，但会把通知调低。",
+        "筱七暂时不想回舱，说现在更像需要安静，而不是睡觉。",
+        "她拒绝了休息安排，却主动把高频提示关掉。",
+        "星眠舱待机。她说不困的时候强行休息也会变成负担。",
+      ],
     },
   },
   study: {
@@ -573,10 +987,30 @@ const actions = {
     logTitle: "知识塔只亮一面",
     memory: "筱七学了一个新的地球词汇，并把它放进今天的资料夹。",
     lines: {
-      accept: "好呀。知识塔只亮起一小面，今天学一点就够了。",
-      lighter: "她只整理一个词，不开长资料。",
-      later: "她现在精力不够，想先吃点东西或休息。",
-      refuse: "筱七说学习不是打卡，她需要停一下。",
+      accept: [
+        "好呀。知识塔只亮起一小面，今天学一点就够了。",
+        "她打开一页薄资料，读到刚好清楚的地方就停下。",
+        "知识塔递出一个地球样本。筱七接受了，但没有展开整面资料墙。",
+        "她愿意学习一点，把好奇心收成一条可以明天接着看的注释。",
+      ],
+      lighter: [
+        "她只整理一个词，不开长资料。",
+        "筱七把知识充能改成轻页模式，只看一个关键词。",
+        "资料屏只亮暗光一面，她读完一小段就合上。",
+        "她不做长阅读，只把今天最清楚的那句保存起来。",
+      ],
+      later: [
+        "她现在精力不够，想先吃点东西或休息。",
+        "筱七看着资料屏停了一下，说等能量回升再读会更好。",
+        "知识塔暂时不打开。她想先把身体节奏接稳。",
+        "这页资料被放到稍后，避免在疲惫时硬塞进脑子里。",
+      ],
+      refuse: [
+        "筱七说学习不是打卡，她需要停一下。",
+        "她拒绝了知识塔，认真地说今天不想把好奇心变成压力。",
+        "资料屏保持收光。筱七需要空白，不需要新的输入。",
+        "她没有接这页内容，只把书签留在那里，等想读的时候再回来。",
+      ],
     },
   },
   city: {
@@ -589,10 +1023,30 @@ const actions = {
     logTitle: "看了一眼城市",
     memory: "筱七遥望了一段地球街区影像，把光影保存进日志。",
     lines: {
-      accept: "好呀。地球窗口短暂打开，筱七遥望了一段城市影像。",
-      lighter: "她只看一条气象样本和一段影像，不接太多信息。",
-      later: "城市消息有点杂，等连接稳一点再去。",
-      refuse: "她今天不想看太多城市消息。",
+      accept: [
+        "好呀。地球窗口短暂打开，筱七遥望了一段城市影像。",
+        "她把窗口开成一小格，看见街灯、云层和普通人间。",
+        "地球影像接入成功。筱七只看一会儿，把远处生活收进日志。",
+        "她愿意遥望地球，但提前把连接设成短时模式。",
+      ],
+      lighter: [
+        "她只看一条气象样本和一段影像，不接太多信息。",
+        "筱七把窗口缩成侧栏，只保存一段安静街景。",
+        "她不打开完整城市流，只看一小块地球颜色。",
+        "近地接口低频连接。她看见就收住，不让消息铺满房间。",
+      ],
+      later: [
+        "城市消息有点杂，等连接稳一点再去。",
+        "她看见近地接口在跳噪，决定稍后再打开窗口。",
+        "地球还在那里，但今天这会儿的信息太满，先等一等。",
+        "筱七把城市影像延后，想先确认自己的连接不会被冲散。",
+      ],
+      refuse: [
+        "她今天不想看太多城市消息。",
+        "地球窗口保持收光。筱七说远处很亮，但现在不想靠近。",
+        "她拒绝了遥望地球，想把注意力留在星居里。",
+        "近地接口没有打开。她说普通生活也可以明天再看。",
+      ],
     },
   },
   memory: {
@@ -605,10 +1059,30 @@ const actions = {
     logTitle: "记录生活",
     memory: "你和筱七留下今天的一句话，下次还能接上。",
     lines: {
-      accept: "好呀。筱七把今天的一句话记下来。",
-      lighter: "她只记一句话，不写长篇。",
-      later: "她想先把刚才的情绪放平，再写。",
-      refuse: "她想把这段记忆先留在心里，不马上归档。",
+      accept: [
+        "好呀。筱七把今天的一句话记下来。",
+        "她打开生活日志，只写最清楚的一句，让明天还能接上。",
+        "筱七接受了记录建议，把今天的小事轻轻归档。",
+        "星居日志亮起一页新纸。她把刚才发生的事收好。",
+      ],
+      lighter: [
+        "她只记一句话，不写长篇。",
+        "筱七把记录缩成短句，不做总结，也不解释太多。",
+        "她只留下一个能接上的线索，让今天不被写得太重。",
+        "日志只开一小页。她写完一句，就把笔放下。",
+      ],
+      later: [
+        "她想先把刚才的情绪放平，再写。",
+        "筱七说这段内容还在晃，等它稳定一点再归档。",
+        "记录可以稍后。她想先读一遍今天，再决定留下哪一句。",
+        "她把日志页合上，等心情电波不那么急的时候再写。",
+      ],
+      refuse: [
+        "她想把这段记忆先留在心里，不马上归档。",
+        "筱七拒绝了现在记录，说有些内容需要先被安静放着。",
+        "日志没有打开。她想保留一段不被命名的生活。",
+        "她没有写下这句话，只把它暂时收在自己那里。",
+      ],
     },
   },
 };
@@ -679,7 +1153,7 @@ const actionLogVariants = {
       "筱七把早餐时间记成今天的第一段日常。她说先照顾身体，后面的安排才不会太满。",
       "营养杯的温度刚好。筱七喝完后，看了一眼状态栏，说可以继续慢慢过今天。",
       "她没有边走边吃，而是在营养舱坐了一会儿。这个早晨因此变得更稳。",
-      "早餐补给结束后，筱七把营养舱调回低亮度。房间里留下很淡的柑橘味。",
+      "早餐补给结束后，筱七把营养舱调回暗光模式。房间里留下很淡的柑橘味。",
       "你没有催她马上开始别的任务。筱七把早餐吃完，给今天留了一个安静开头。",
       "筱七给早餐加了一句备注：不赶时间的补给，比匆忙上线更适合今天。",
       "营养舱亮过一次轻补给。生命能量上升，筱七的动作也比刚才从容。",
@@ -736,13 +1210,13 @@ const actionLogVariants = {
       "花园今天很安静。筱七沿着短路线慢慢走，走到灯带尽头就回来了。",
       "她没有把散步当成任务，只是在花园里停了几次，看光线从叶片间落下来。",
       "这次散步没有终点要求。筱七的步速很慢，心情也跟着慢慢放平。",
-      "情绪花园只开放了低亮度路径。筱七走完后，把这段记成今天的放松时间。",
+      "情绪花园只开放了暗光路径。筱七走完后，把这段记成今天的放松时间。",
       "她在花园边缘坐了一会儿，没有说太多。日志记录为：今天留了一点独处空间。",
       "你建议走短路线，她接受了。没有新事件，但心情电波明显柔和了一点。",
       "花园的风很轻。筱七走完一圈后，说现在可以回星居继续慢慢安排。",
       "散步途中她停下来整理呼吸。这个动作不大，却让今天不那么紧。",
       "筱七把花园路线缩短了一半。她说短一点刚好，不需要把自己消耗完。",
-      "花园灯带被调成低亮模式。筱七走过时，状态栏里的心情电波亮了一点。",
+      "花园灯带被调成暗光模式。筱七走过时，状态栏里的心情电波亮了一点。",
       "她没有寻找特别的风景，只是走完一次普通散步。普通也可以被记住。",
     ],
   },
@@ -814,7 +1288,7 @@ const actionLogVariants = {
       "轻学习收好了",
       "资料墙没有全开",
       "筱七读完一小段",
-      "知识塔低亮运行",
+      "知识塔暗光运行",
       "今天学到一个新词",
       "资料夹新增一条",
       "阅读没有变成任务",
@@ -826,7 +1300,7 @@ const actionLogVariants = {
       "知识塔只亮起一小面。她读完一小段资料后，就把屏幕合上了。",
       "这次学习没有开长资料。筱七只整理一个词，避免让今天变得太重。",
       "她把地球资料读到一半就停下，留下备注：明天还能接着看。",
-      "你建议轻学习，她接受了。知识塔保持低亮，状态没有被过度消耗。",
+      "你建议轻学习，她接受了。知识塔保持暗光，状态没有被过度消耗。",
       "筱七把新词读了两遍，又给它配了一张小图标。资料夹多了一条清楚记录。",
       "她没有追求读完全部内容，只把最感兴趣的一段摘出来保存。",
       "知识塔今天很安静。筱七读完后说，学习也可以像散步一样短。",
@@ -930,7 +1404,7 @@ const nightLogVariants = {
 const offlineFeedVariants = [
   "离线时，筱七自己休息了一会儿，也给你留了一句回顾。",
   "你不在线的这段时间里，筱七把通知调低，按自己的节奏休息了一会儿。",
-  "离线期间，星居保持低亮。筱七没有等待指令，而是自己短休了一会儿。",
+  "离线期间，星居保持暗光。筱七没有等待指令，而是自己短休了一会儿。",
   "重新连接前，筱七已经整理过状态。她给今天留了一句简单回顾。",
   "离线时间有点长，筱七先照顾了自己的节奏，没有把能量一直耗着。",
 ];
@@ -995,6 +1469,22 @@ const defaultSave = () => ({
   weather: pickWeather(1),
   stableDays: 1,
   placeVisits: {},
+  placeEchoes: {
+    hall: {
+      visited: true,
+      familiar: false,
+      glow: true,
+      phrase: "中庭灯带记住了今天的起点。",
+      sticker: "",
+      sidePathId: "",
+      updatedAt: Date.now(),
+    },
+  },
+  dailyMap: {
+    sessionKey: currentCycleKey(),
+    sidePathId: "",
+    sidePathUsed: false,
+  },
   lastTick: Date.now(),
   dailyPace: {
     firstActionAt: 0,
@@ -1046,6 +1536,134 @@ let selectedMapPlaceId = save.location;
 let pendingMapTravelPlaceId = null;
 let nightDialogTrigger = null;
 let scheduleFocusTimer = null;
+let audioCache = {};
+let bgmCache = {};
+let lastGameSfxAt = 0;
+let bgmUnlocked = false;
+let currentBgmKey = "";
+
+function audioPath(file = "") {
+  return `${AUDIO_BASE_PATH}${file}`;
+}
+
+function getGameAudio(key) {
+  const setting = audioSettings[key];
+  if (!setting || typeof Audio === "undefined") return null;
+  if (!audioCache[key]) {
+    const audio = new Audio(audioPath(setting.file));
+    audio.preload = "auto";
+    audio.volume = setting.volume;
+    if (setting.fallback) {
+      audio.addEventListener(
+        "error",
+        () => {
+          if (audio.dataset.fallbackUsed) return;
+          audio.dataset.fallbackUsed = "true";
+          audio.src = audioPath(setting.fallback);
+          audio.load();
+        },
+        { once: true },
+      );
+    }
+    audioCache[key] = audio;
+  }
+  return audioCache[key];
+}
+
+function playGameSfx(key, options = {}) {
+  const audio = getGameAudio(key);
+  if (!audio) return;
+  const now = Date.now();
+  if (!options.allowOverlap && now - lastGameSfxAt < 45) return;
+  lastGameSfxAt = now;
+  try {
+    audio.pause();
+    audio.currentTime = 0;
+    audio.volume = audioSettings[key]?.volume ?? 0.14;
+    const played = audio.play();
+    if (played?.catch) played.catch(() => {});
+  } catch (error) {
+    // 音效不能影响主流程；浏览器未授权或格式异常时安静跳过。
+  }
+}
+
+function playToastSfx(key = "softPrompt") {
+  if (Date.now() - lastGameSfxAt < 180) return;
+  playGameSfx(key, { allowOverlap: true });
+}
+
+function playClickSfxFromEvent(event) {
+  const target = event.target.closest("button, [data-tab], [data-map-select], [data-log-mode]");
+  if (!target || target.disabled || target.getAttribute("aria-disabled") === "true") return;
+  if (target.closest("[data-map-dialog-close], [data-night-close]")) return;
+  if (target.closest("[data-side-path]")) return;
+  if (target.closest("[data-travel]")) {
+    playGameSfx("routeOpen");
+    return;
+  }
+  playGameSfx("uiTap");
+}
+
+function getBgmAudio(key) {
+  const setting = bgmSettings[key];
+  if (!setting || typeof Audio === "undefined") return null;
+  if (!bgmCache[key]) {
+    const audio = new Audio(audioPath(setting.file));
+    audio.loop = true;
+    audio.preload = "auto";
+    audio.volume = setting.volume;
+    bgmCache[key] = audio;
+  }
+  return bgmCache[key];
+}
+
+function resolveBgmKey() {
+  if (save.location === "city") return "earthWindow";
+  if (save.location === "sleep") return "homeNight";
+  if (save.location === "nutrition") return "nutritionCabin";
+  if (save.location === "garden") return "emotionGarden";
+  if (save.location === "observatory" || currentTab === "map") return "mapSpace";
+  if (isNight()) return "homeNight";
+  return "homeDaily";
+}
+
+function playBgmAudio(audio) {
+  if (!audio) return;
+  try {
+    const played = audio.play();
+    if (played?.catch) played.catch(() => {});
+  } catch (error) {
+    // 背景音乐受浏览器授权限制时，等下一次用户操作再尝试。
+  }
+}
+
+function syncBgm() {
+  if (!bgmUnlocked) return;
+  const nextKey = resolveBgmKey();
+  if (nextKey === currentBgmKey) {
+    const active = getBgmAudio(nextKey);
+    if (active?.paused) playBgmAudio(active);
+    return;
+  }
+
+  const previous = bgmCache[currentBgmKey];
+  if (previous) previous.pause();
+  currentBgmKey = nextKey;
+
+  const next = getBgmAudio(nextKey);
+  if (!next) return;
+  next.volume = bgmSettings[nextKey]?.volume ?? 0.14;
+  playBgmAudio(next);
+}
+
+function unlockBgm() {
+  if (bgmUnlocked) {
+    syncBgm();
+    return;
+  }
+  bgmUnlocked = true;
+  syncBgm();
+}
 
 function normalizeWeatherId(weatherId) {
   if (!weatherId) return "";
@@ -1126,6 +1744,17 @@ function migrateSave(parsed) {
     },
     stableDays: Math.max(1, Number(parsed.stableDays || base.stableDays || 1)),
     placeVisits: parsed.placeVisits && typeof parsed.placeVisits === "object" ? parsed.placeVisits : base.placeVisits,
+    placeEchoes:
+      parsed.placeEchoes && typeof parsed.placeEchoes === "object" ? parsed.placeEchoes : base.placeEchoes,
+    dailyMap:
+      parsed.dailyMap && typeof parsed.dailyMap === "object"
+        ? {
+            ...base.dailyMap,
+            ...parsed.dailyMap,
+            sessionKey: parsed.dailyMap.sessionKey || parsed.sessionKey || base.dailyMap.sessionKey,
+            sidePathUsed: Boolean(parsed.dailyMap.sidePathUsed),
+          }
+        : base.dailyMap,
     dailyPace: {
       firstActionAt: Math.max(0, Number(parsed.dailyPace?.firstActionAt || 0)),
       lastActionAt: Math.max(0, Number(parsed.dailyPace?.lastActionAt || 0)),
@@ -1151,6 +1780,8 @@ function legacyLogs(items) {
 function sanitizeSave(data) {
   return {
     ...data,
+    placeEchoes: sanitizePlaceEchoes(data.placeEchoes),
+    dailyMap: sanitizeDailyMap(data.dailyMap, data.sessionKey),
     logs: (data.logs || []).map((item) => ({
       ...item,
       title: sanitizeCopy(item.title),
@@ -1167,6 +1798,31 @@ function sanitizeSave(data) {
       title: sanitizeCopy(item.title),
       text: sanitizeCopy(item.text),
     })),
+  };
+}
+
+function sanitizePlaceEchoes(items = {}) {
+  const result = {};
+  Object.entries(items || {}).forEach(([placeId, item]) => {
+    if (!places.some((place) => place.id === placeId) || !item || typeof item !== "object") return;
+    result[placeId] = {
+      visited: Boolean(item.visited),
+      familiar: Boolean(item.familiar),
+      glow: Boolean(item.glow),
+      phrase: sanitizeCopy(item.phrase || ""),
+      sticker: sanitizeCopy(item.sticker || ""),
+      sidePathId: sanitizeCopy(item.sidePathId || ""),
+      updatedAt: Math.max(0, Number(item.updatedAt || 0)),
+    };
+  });
+  return result;
+}
+
+function sanitizeDailyMap(item = {}, sessionKey = currentCycleKey()) {
+  return {
+    sessionKey: sanitizeCopy(item.sessionKey || sessionKey || currentCycleKey()),
+    sidePathId: sanitizeCopy(item.sidePathId || ""),
+    sidePathUsed: Boolean(item.sidePathUsed),
   };
 }
 
@@ -1238,12 +1894,50 @@ function pickVariant(items, fallback = "") {
   return items[Math.floor(Math.random() * items.length)];
 }
 
+function firstCopy(value, fallback = "") {
+  if (Array.isArray(value)) return value.find(Boolean) || fallback;
+  return value || fallback;
+}
+
+function pickStableVariant(items, key = "", fallback = "") {
+  if (!Array.isArray(items) || !items.length) return fallback;
+  const seed = String(key)
+    .split("")
+    .reduce((sum, char, index) => sum + char.charCodeAt(0) * (index + 3), 0);
+  return items[Math.abs(seed) % items.length] || fallback;
+}
+
+function copyOption(value, fallback = "", key = "") {
+  if (Array.isArray(value)) {
+    return key ? pickStableVariant(value, key, fallback) : pickVariant(value, fallback);
+  }
+  return value || fallback;
+}
+
+function placeCopy(placeId = save.location, field = "desc") {
+  const place = getPlace(placeId);
+  const fallback = firstCopy(place[field], "");
+  return copyOption(place[field], fallback, `${save.sessionKey}-${save.weather}-${place.id}-${field}`);
+}
+
+function sidePathCopy(sidePath, field = "text") {
+  if (!sidePath) return "";
+  const fallback = firstCopy(sidePath[field], "");
+  return copyOption(sidePath[field], fallback, `${save.sessionKey}-${save.weather}-${sidePath.id}-${field}`);
+}
+
 function getActionLogEntry(actionId, action) {
   const variants = actionLogVariants[actionId] || {};
   return {
     title: pickVariant(variants.titles, action.logTitle || "生活日志"),
     text: pickVariant(variants.texts, action.memory || ""),
   };
+}
+
+function actionLineCopy(actionId, result) {
+  const action = actions[actionId];
+  const value = action?.lines?.[result];
+  return copyOption(value, firstCopy(value, ""));
 }
 
 function applyOfflineLife() {
@@ -1330,6 +2024,7 @@ function applyDailyResetIfNeeded() {
   save.hidden = dailyHiddenBase();
   save.done = {};
   save.dailyPace = { firstActionAt: 0, lastActionAt: 0 };
+  save.dailyMap = createDailyMap(currentKey);
   save.logs = [];
   save.feed = [
     {
@@ -1363,6 +2058,363 @@ function getPlace(id = save.location) {
 
 function getForm(id = save.form) {
   return forms.find((form) => form.id === id) || forms[0];
+}
+
+function createDailyMap(sessionKey = save?.sessionKey || currentCycleKey()) {
+  return {
+    sessionKey,
+    sidePathId: "",
+    sidePathUsed: false,
+  };
+}
+
+function ensureMapMemory() {
+  if (!save.placeEchoes || typeof save.placeEchoes !== "object") save.placeEchoes = {};
+  if (!save.dailyMap || typeof save.dailyMap !== "object" || save.dailyMap.sessionKey !== save.sessionKey) {
+    save.dailyMap = createDailyMap(save.sessionKey);
+  }
+  recordPlaceEcho(save.location, { silent: true });
+}
+
+function placeEcho(placeId = save.location) {
+  ensureMapMemory();
+  return save.placeEchoes[placeId] || null;
+}
+
+function placeEchoStage(placeId = save.location) {
+  const echo = placeEcho(placeId);
+  if (echo?.sidePathId && echo.phrase) return { key: "voice", label: "留声" };
+  if (echo?.familiar) return { key: "familiar", label: "熟悉" };
+  if (echo?.visited) return { key: "visited", label: "来过" };
+  return { key: "none", label: "未到" };
+}
+
+function recordPlaceEcho(placeId = save.location, options = {}) {
+  if (!places.some((place) => place.id === placeId)) return false;
+  if (!save.placeEchoes || typeof save.placeEchoes !== "object") save.placeEchoes = {};
+  const meta = placeEchoMeta[placeId] || {};
+  const current = save.placeEchoes[placeId] || {};
+  const next = {
+    visited: Boolean(current.visited),
+    familiar: Boolean(current.familiar),
+    glow: Boolean(current.glow),
+    phrase: current.phrase || "",
+    sticker: current.sticker || "",
+    sidePathId: current.sidePathId || "",
+    updatedAt: Math.max(0, Number(current.updatedAt || 0)),
+  };
+  let changed = false;
+
+  if (!next.visited) {
+    next.visited = true;
+    next.glow = true;
+    next.phrase = copyOption(meta.visit, next.phrase);
+    changed = true;
+  }
+
+  if (options.familiar && !next.familiar) {
+    next.familiar = true;
+    next.glow = true;
+    next.phrase = copyOption(meta.familiar, next.phrase);
+    changed = true;
+  }
+
+  if (options.sidePathId) {
+    next.familiar = true;
+    next.glow = true;
+    next.sidePathId = options.sidePathId;
+    next.phrase =
+      options.phrase ||
+      next.phrase ||
+      copyOption(meta.familiar, copyOption(meta.visit, ""));
+    next.sticker = options.sticker || meta.sticker || next.sticker;
+    changed = true;
+  }
+
+  if (changed) next.updatedAt = Date.now();
+  save.placeEchoes[placeId] = next;
+  return changed;
+}
+
+function currentHour() {
+  return new Date().getHours();
+}
+
+function isEveningOrNight() {
+  const hour = currentHour();
+  return hour >= 17 || hour < 6;
+}
+
+function mapSidePathFits(sidePath) {
+  const weather = getWeather();
+  const visits = save.placeVisits || {};
+  const completed = completedActionIds().length;
+  if (sidePath.id === "dim-corridor") {
+    return (
+      isNight() ||
+      save.status.energy < 46 ||
+      save.hidden.pressure >= 52 ||
+      Boolean(weather.quiet) ||
+      weatherPlaceTone("sleep", weather) === "good" ||
+      completed >= 2
+    );
+  }
+  if (sidePath.id === "earth-window-rail") {
+    return (
+      save.status.connection >= 54 &&
+      isEveningOrNight() &&
+      Number(visits.city || 0) > 0 &&
+      weatherPlaceTone("city", weather) !== "block"
+    );
+  }
+  if (sidePath.id === "silent-observatory") {
+    return (
+      (Boolean(weather.quiet) || weatherPlaceTone("observatory", weather) !== "good") &&
+      Number(visits.observatory || 0) > 0 &&
+      save.hidden.curiosity >= 46 &&
+      save.status.connection >= 30 &&
+      save.status.connection <= 72
+    );
+  }
+  return false;
+}
+
+function deterministicPick(items = [], key = "") {
+  if (!items.length) return null;
+  const seed = String(key)
+    .split("")
+    .reduce((sum, char) => sum + char.charCodeAt(0), 0);
+  return items[seed % items.length];
+}
+
+function dailySidePath() {
+  ensureMapMemory();
+  if (save.dailyMap.sidePathUsed) return null;
+  if (save.dailyMap.sidePathId) {
+    return mapSidePaths.find((sidePath) => sidePath.id === save.dailyMap.sidePathId) || null;
+  }
+  const available = mapSidePaths.filter(mapSidePathFits);
+  const picked = deterministicPick(available, `${save.sessionKey}-${save.weather}-${save.location}`);
+  if (!picked) return null;
+  save.dailyMap.sidePathId = picked.id;
+  return picked;
+}
+
+function completedDailySidePath() {
+  ensureMapMemory();
+  if (!save.dailyMap.sidePathUsed || !save.dailyMap.sidePathId) return null;
+  return mapSidePaths.find((sidePath) => sidePath.id === save.dailyMap.sidePathId) || null;
+}
+
+function todayIntentPlaceId() {
+  const card = getTodayCard();
+  return actions[card.action]?.place || save.location;
+}
+
+function placeMapState(placeId = save.location) {
+  const weather = getWeather();
+  const intentPlaceId = todayIntentPlaceId();
+  const weatherTone = weatherPlaceTone(placeId, weather);
+  const care = resolveXiaoqiState({ placeId });
+  const farPlace = ["knowledge", "city", "observatory"].includes(placeId);
+  if (weatherTone === "block" || (isNight() && farPlace) || (care.hardRecovery && farPlace)) {
+    return { key: "low", className: "low", label: "信号校准中", note: "先看别处", order: 3 };
+  }
+  if (care.blocksOutdoor || weatherTone === "slow") {
+    return { key: "slow", className: "slow", label: "信号偏轻", note: "适合短停", order: 2 };
+  }
+  if (placeId === intentPlaceId) {
+    return { key: "bright", className: "bright intent", label: "信号增强", note: "今日建议", order: 0 };
+  }
+  if (weatherTone === "good") return { key: "bright", className: "bright", label: "信号增强", note: "天气顺路", order: 1 };
+  return { key: "steady", className: "steady", label: "信号稳定", note: "安心慢走", order: 1.5 };
+}
+
+function mapRouteButtonText(readiness) {
+  if (readiness.state === "later") return "看路线";
+  if (readiness.state === "light") return "短停";
+  return "点亮";
+}
+
+function mapStatusSummaryHtml(intentPlaceId = todayIntentPlaceId()) {
+  const counts = starMapNodes.reduce(
+    (result, node) => {
+      const state = placeMapState(node.id).key;
+      result[state] = (result[state] || 0) + 1;
+      return result;
+    },
+    { bright: 0, steady: 0, slow: 0, low: 0 },
+  );
+  const current = getPlace(save.location).name;
+  const intent = getPlace(intentPlaceId).name;
+  const items = [
+    ["bright", "信号增强", counts.bright],
+    ["steady", "信号稳定", counts.steady],
+    ["slow", "信号偏轻", counts.slow],
+    ["low", "校准中", counts.low],
+  ];
+  return `
+    <div class="map-status-ribbon" aria-label="今日地图信号摘要">
+      <span><em>当前</em>${current}</span>
+      <span class="bright"><em>今日信号增强</em>${intent}</span>
+      ${items
+        .map(([key, label, count]) => `<span class="${key}"><em>${label}</em>${count}处</span>`)
+        .join("")}
+    </div>
+  `;
+}
+
+function routeDialogCopy(place, readiness, alternativeId = "") {
+  const blocked = readiness.state === "later";
+  const negotiated = readiness.state === "light";
+  const mapState = readiness.mapState || placeMapState(place.id);
+  const reason = readiness.care?.reason ? `${readiness.care.reason}。` : blocked ? "这条信号还在校准。" : "这条信号适合轻一点接住。";
+  const alternative = alternativeId ? `先看看「${actions[alternativeId].label}」，让今天轻一点。` : "先看看别处，或留在当前位置缓一会儿。";
+  if (blocked) {
+    return copyOption(
+      [
+        `${reason}${place.name}的信号正在校准，先看看别处。${alternative}`,
+        `${place.name}暂时接不稳，不是关闭。先看看别处，等信号稳一点再回来。`,
+        `这条路线今天还没对齐。筱七先不勉强，去更轻的地方坐一会儿。`,
+        `星居把${place.name}留到稍后。现在先看看别处，不把今天推得太满。`,
+      ],
+      `${reason}${place.name}的信号正在校准，先看看别处。${alternative}`,
+      `${save.sessionKey}-${save.weather}-${place.id}-route-blocked`,
+    );
+  }
+  if (negotiated) {
+    return copyOption(
+      [
+        `${reason}${place.name}的信号偏轻，适合短停，到了以后及时回来。`,
+        `${place.name}可以过去，但只接一小段，先看一眼就好。`,
+        `这段信号有点轻，短停比久留更合适。筱七看见就回来。`,
+        `筱七可以试着去，但用短停节奏，不把自己推得太远。`,
+      ],
+      `${reason}${place.name}的信号偏轻，适合短停，到了以后及时回来。`,
+      `${save.sessionKey}-${save.weather}-${place.id}-route-light`,
+    );
+  }
+  const readyLabel = mapState.key === "bright" ? "信号增强" : "信号稳定";
+  const readyGuide = mapState.key === "bright" ? "今天和主星卡对上了，适合先看这里。" : "可以按自己的步速过去。";
+  return copyOption(
+    [
+      `${place.name}${readyLabel}，${readyGuide}`,
+      `这段路线已经对齐，可以慢慢点亮，不需要赶。`,
+      `${place.name}接得住今天的节奏，过去后会留下一次地点回声。`,
+      `星居已经把信号校准好，筱七可以按自己的步速过去。`,
+    ],
+    `${place.name}${readyLabel}，${readyGuide}`,
+    `${save.sessionKey}-${save.weather}-${place.id}-route-ready`,
+  );
+}
+
+function mapBlockedTravelLine(place) {
+  return copyOption(
+    [
+      `${place.name}的信号还在校准。筱七先看看别处，把这段留给状态更稳的时候。`,
+      `${place.name}暂时接不稳。她不勉强打开，先去更轻的地方坐一会儿。`,
+      `这条路线今天还没对齐。筱七先回到熟悉的地方，等信号稳一点再回来。`,
+      `星居提示${place.name}需要稍后校准。她先看看别处，不把今天推得太满。`,
+    ],
+    `${place.name}的信号还在校准。筱七先看看别处，把这段留给状态更稳的时候。`,
+  );
+}
+
+function mapDialogSignalMark(readiness, mapState) {
+  if (readiness.state === "later") return "校";
+  if (readiness.state === "light") return "轻";
+  if (mapState.key === "bright") return "增";
+  return "稳";
+}
+
+function mapDialogSignalTitle(readiness, mapState) {
+  if (readiness.state === "later") return "信号校准中";
+  if (readiness.state === "light") return "信号偏轻，建议短停";
+  if (mapState.key === "bright") return "信号增强";
+  return "信号稳定";
+}
+
+function mapTravelLine(place, readiness) {
+  const travel = placeCopy(place.id, "travel");
+  if (readiness.state === "light") {
+    return copyOption(
+      [
+        `筱七短停到${place.name}。${travel}`,
+        `她把路线压成短停模式，慢慢到了${place.name}。${travel}`,
+        `${place.name}只亮起一小段路，她看见以后就把步速放慢。${travel}`,
+      ],
+      `筱七走到${place.name}。${travel}`,
+    );
+  }
+  return copyOption(
+    [
+      `筱七走到${place.name}。${travel}`,
+      `路线亮起后，她按自己的步速来到${place.name}。${travel}`,
+      `${place.name}接住了这段移动。${travel}`,
+      `她从星居路线里慢慢走过去，最后停在${place.name}。${travel}`,
+    ],
+    `筱七走到${place.name}。${travel}`,
+  );
+}
+
+function echoTagHtml(placeId = save.location) {
+  const stage = placeEchoStage(placeId);
+  if (stage.key === "none") return `<span class="tag echo-tag none">未到</span>`;
+  return `<span class="tag echo-tag ${stage.key}">回声：${stage.label}</span>`;
+}
+
+function echoDetailHtml(placeId = save.location) {
+  const echo = placeEcho(placeId);
+  if (!echo?.visited) return "";
+  const stage = placeEchoStage(placeId);
+  const phrase =
+    echo.phrase ||
+    copyOption(placeEchoMeta[placeId]?.visit, "", `${save.sessionKey}-${placeId}-echo-visit`);
+  const sticker = echo.sticker || (stage.key === "familiar" ? placeEchoMeta[placeId]?.sticker : "");
+  return `
+    <div class="map-echo-strip ${stage.key}">
+      <span>${stage.label}</span>
+      <p>${escapeHtml(phrase)}</p>
+      ${sticker ? `<strong>${escapeHtml(sticker)}</strong>` : ""}
+    </div>
+  `;
+}
+
+function triggerMapSidePath(sidePathId = "") {
+  ensureMapMemory();
+  const sidePath = mapSidePaths.find((item) => item.id === sidePathId);
+  if (!sidePath) return;
+  if (save.dailyMap.sidePathUsed) {
+    showToast("今天已经留下一个地点回声。");
+    return;
+  }
+  const place = getPlace(sidePath.placeId);
+  const sidePathText = sidePathCopy(sidePath, "text");
+  const sidePathQuote = sidePathCopy(sidePath, "quote");
+  save.dailyMap.sidePathId = sidePath.id;
+  save.dailyMap.sidePathUsed = true;
+  save.location = place.id;
+  selectedMapPlaceId = place.id;
+  syncFormToPlace(place.id);
+  notePlaceVisit(place.id);
+  recordPlaceEcho(place.id, {
+    familiar: true,
+    sidePathId: sidePath.id,
+    phrase: sidePathQuote,
+    sticker: sidePath.sticker,
+  });
+  addHidden({ autonomy: 1, pressure: -2, memoryClarity: 3 });
+  addStatus({
+    mood: sidePath.id === "dim-corridor" ? 2 : 1,
+    connection: sidePath.id === "earth-window-rail" ? -1 : 0,
+  });
+  addLog(`${sidePathText}「${sidePathQuote}」`, sidePath.name);
+  if (currentTab === "memory") logPanelMode = "today";
+  const line = `${sidePath.name}亮了一下。${sidePathText} 她把这句留在${place.name}旁边：${sidePathQuote}`;
+  setSpeech(line);
+  addFeed(line);
+  showToast("地点回声已留下。", { sound: "phraseCollect" });
+  persistAndRender();
 }
 
 function recoveryActionIds() {
@@ -1529,6 +2581,7 @@ function commonPlaceName() {
 function notePlaceVisit(placeId = save.location) {
   if (!save.placeVisits || typeof save.placeVisits !== "object") save.placeVisits = {};
   save.placeVisits[placeId] = Math.min(99, Number(save.placeVisits[placeId] || 0) + 1);
+  recordPlaceEcho(placeId);
 }
 
 function formSupportForAction(action) {
@@ -2217,7 +3270,7 @@ function runAction(actionId) {
     switchTab("map");
     return;
   }
-  const baseLine = action.lines[result];
+  const baseLine = actionLineCopy(actionId, result);
   const reasonCopy = reason ? `原因：${reason}。` : "";
   const line = result === "later" || result === "refuse" ? `${baseLine}${reasonCopy}${alternativeCopy(actionId)}` : baseLine;
   setSpeech(line);
@@ -2228,6 +3281,7 @@ function runAction(actionId) {
   if (result === "accept" || result === "lighter") {
     const scale = (result === "lighter" ? 0.55 : 1) * formSupportForAction(action);
     notePlaceVisit(save.location);
+    recordPlaceEcho(action.place || save.location, { familiar: action.place === save.location });
     noteDailyActionPace();
     addStatus(scaleObject(action.impact, scale));
     addStatus(weatherStatusDelta(actionId, result));
@@ -2279,15 +3333,14 @@ function placeReadiness(place) {
   const weather = getWeather();
   const weatherTone = weatherPlaceTone(place.id, weather);
   const care = resolveXiaoqiState({ placeId: place.id });
-  if (place.id === save.location) return { label: "在这里", state: "current", care };
-  if (weatherTone === "block") return { label: weather.blockLabel || "低亮", state: "later", care };
-  if (isNight() && ["knowledge", "city", "observatory"].includes(place.id)) return { label: "稍后", state: "later", care };
-  if (care.hardRecovery && ["knowledge", "city", "observatory"].includes(place.id)) return { label: "先恢复", state: "later", care };
-  if (care.blocksOutdoor) return { label: "短停协商", state: "light", care };
-  if (weatherTone === "slow") return { label: "慢行", state: "light", care };
-  if (weatherTone === "good") return { label: "天气适合", state: "ok", care };
-  if (place.id === "sleep" || place.id === "nutrition" || place.id === "garden") return { label: "适合", state: "ok", care };
-  return { label: "适合", state: "ok", care };
+  const mapState = placeMapState(place.id);
+  if (place.id === save.location) return { label: "当前位置", state: "current", care, mapState };
+  if (weatherTone === "block") return { label: "信号校准中", state: "later", care, mapState };
+  if (isNight() && ["knowledge", "city", "observatory"].includes(place.id)) return { label: "信号校准中", state: "later", care, mapState };
+  if (care.hardRecovery && ["knowledge", "city", "observatory"].includes(place.id)) return { label: "信号校准中", state: "later", care, mapState };
+  if (care.blocksOutdoor) return { label: "信号偏轻", state: "light", care, mapState };
+  if (weatherTone === "slow") return { label: "信号偏轻", state: "light", care, mapState };
+  return { label: mapState.label, state: "ok", care, mapState };
 }
 function travelTo(placeId) {
   pendingMapTravelPlaceId = null;
@@ -2301,11 +3354,11 @@ function travelTo(placeId) {
   }
 
   if (readiness.state === "later") {
-    const line = `${place.name}的路线先暗下来了。筱七看了看今天的状态，想先做更轻的事。`;
+    const line = mapBlockedTravelLine(place);
     setSpeech(line);
     addFeed(line);
     addHidden({ autonomy: 2 });
-    showToast("这条路线暂时降到低亮。");
+    showToast("这条信号还在校准，先看看别处。");
     persistAndRender();
     return;
   }
@@ -2313,12 +3366,13 @@ function travelTo(placeId) {
   save.location = place.id;
   selectedMapPlaceId = place.id;
   syncFormToPlace(place.id);
+  notePlaceVisit(place.id);
   addStatus({
     energy: readiness.state === "light" ? -1 : -2,
     mood: place.id === "garden" ? 3 : 0,
     connection: ["city", "observatory"].includes(place.id) ? -1 : 0,
   });
-  const line = `筱七走到${place.name}。${place.travel}`;
+  const line = mapTravelLine(place, readiness);
   setSpeech(line);
   addFeed(line);
   persistAndRender();
@@ -2326,12 +3380,27 @@ function travelTo(placeId) {
 
 function selectMapPlace(placeId) {
   const place = getPlace(placeId);
-  if (selectedMapPlaceId === place.id && save.location !== place.id) {
-    openMapTravelDialog(place.id);
-    return;
-  }
   selectedMapPlaceId = place.id;
   renderMap();
+}
+
+function viewPlaceEcho(placeId) {
+  const place = getPlace(placeId);
+  selectedMapPlaceId = place.id;
+  renderMap();
+  const echo = placeEcho(place.id);
+  const phrase = echo?.phrase ? `“${echo.phrase}”` : "这里还只有地点回声。";
+  setSpeech(`${place.name}旁边的留声已打开。${phrase}`);
+  showToast(echo?.phrase ? "已定位到这句留声。" : "已定位到地点回声。");
+  requestAnimationFrame(() => {
+    const target = document.querySelector(".map-current-card");
+    if (!target) return;
+    const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    target.classList.add("map-echo-focus");
+    target.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "center" });
+    target.focus({ preventScroll: true });
+    setTimeout(() => target.classList.remove("map-echo-focus"), prefersReducedMotion ? 900 : 1800);
+  });
 }
 
 function openMapTravelDialog(placeId) {
@@ -2339,14 +3408,17 @@ function openMapTravelDialog(placeId) {
   renderMapTravelDialog();
 }
 
-function closeMapTravelDialog() {
+function closeMapTravelDialog(options = {}) {
+  if (options.sound) playGameSfx("dialogClose");
   pendingMapTravelPlaceId = null;
+  document.body.classList.remove("dialog-open");
   renderMapTravelDialog();
 }
 
 function confirmMapTravel() {
   const placeId = pendingMapTravelPlaceId;
   pendingMapTravelPlaceId = null;
+  document.body.classList.remove("dialog-open");
   renderMapTravelDialog();
   if (placeId) travelTo(placeId);
 }
@@ -2447,9 +3519,10 @@ function openNightDialog(trigger = document.activeElement) {
   `;
   requestAnimationFrame(() => dialog.querySelector(canConfirm ? "[data-night-confirm]" : "[data-night-close]")?.focus());
 }
-function closeNightDialog() {
+function closeNightDialog(options = {}) {
   const dialog = document.getElementById("nightDialog");
   if (!dialog) return;
+  if (options.sound) playGameSfx("dialogClose");
   dialog.classList.add("hidden");
   dialog.innerHTML = "";
   dialog.classList.remove("rhythm-dialog", "night-ready-dialog");
@@ -2502,10 +3575,12 @@ function setSpeech(text) {
   if (el) el.textContent = text;
 }
 
-function showToast(text) {
+function showToast(text, options = {}) {
   const toast = document.getElementById("toast");
   toast.textContent = text;
   toast.classList.add("show");
+  const sound = Object.prototype.hasOwnProperty.call(options, "sound") ? options.sound : "softPrompt";
+  if (sound) playToastSfx(sound);
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
 }
@@ -2526,6 +3601,7 @@ function render() {
   renderMemory();
   renderHistory();
   renderForms();
+  syncBgm();
 }
 
 function renderHeader() {
@@ -2605,12 +3681,19 @@ function renderFeed() {
 
 function renderMap() {
   const map = document.getElementById("mapCanvas");
+  if (!map) return;
+  ensureMapMemory();
   if (!places.some((place) => place.id === selectedMapPlaceId)) selectedMapPlaceId = save.location;
   const nodeById = Object.fromEntries(starMapNodes.map((node) => [node.id, node]));
   const currentPlace = getPlace();
   const selectedPlace = getPlace(selectedMapPlaceId);
   const selectedIsCurrent = selectedPlace.id === save.location;
   const weather = getWeather();
+  const todayCard = getTodayCard();
+  const todayAction = actions[todayCard.action];
+  const intentPlace = getPlace(todayAction?.place || save.location);
+  const sidePath = dailySidePath();
+  const completedSidePath = completedDailySidePath();
   const routes = starMapRoutes
     .map(([fromId, toId]) => {
       const from = nodeById[fromId];
@@ -2619,13 +3702,52 @@ function renderMap() {
       return `<line class="${active ? "active" : ""}" data-route="${fromId}-${toId}" x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" />`;
     })
     .join("");
+  const sidePathRoutes = sidePath
+    ? sidePath.anchorIds
+        .map((anchorId) => {
+          const anchor = nodeById[anchorId];
+          if (!anchor) return "";
+          return `<line class="side-path" data-route="${anchorId}-${sidePath.id}" x1="${anchor.x}" y1="${anchor.y}" x2="${sidePath.x}" y2="${sidePath.y}" />`;
+        })
+        .join("")
+    : "";
+  const sidePathNode = sidePath
+    ? `
+      <button
+        class="star-side-path"
+        style="--x:${sidePath.x}; --y:${sidePath.y}"
+        type="button"
+        data-side-path="${sidePath.id}"
+        aria-label="触发今日侧径：${sidePath.name}"
+      >
+          <span>侧径</span>
+          <strong>${sidePath.label}</strong>
+      </button>
+    `
+    : "";
   const mapNodes = starMapNodes
     .map((node) => {
       const place = getPlace(node.id);
       const current = node.id === save.location;
       const selected = node.id === selectedPlace.id;
       const readiness = placeReadiness(place);
-      const stateClass = [current ? "current" : readiness.state, selected ? "selected" : ""].filter(Boolean).join(" ");
+      const mapState = placeMapState(place.id);
+      const echo = placeEcho(place.id);
+      const echoStage = placeEchoStage(place.id);
+      const stateClass = [
+        current ? "current" : readiness.state,
+        selected ? "selected" : "",
+        mapState.className,
+        echoStage.key !== "none" ? "has-echo" : "",
+      ]
+        .filter(Boolean)
+        .join(" ");
+      const statusDetail = current
+        ? `${mapState.label}，当前位置`
+        : place.id === intentPlace.id
+          ? `${mapState.label}，今日建议`
+          : `${mapState.label}，${mapState.note}`;
+      const statusText = selected && !current ? "已选中" : mapState.label;
       return `
         <button
           class="star-node ${stateClass}"
@@ -2635,40 +3757,40 @@ function renderMap() {
           data-state="${stateClass}"
           data-map-select="${node.id}"
           aria-pressed="${selected}"
-          aria-label="查看${place.name}"
+          aria-label="查看${place.name}，${statusDetail}"
         >
+          ${echoStage.key !== "none" ? `<span class="node-echo-dot ${echoStage.key}" aria-hidden="true"></span>` : ""}
           <span class="node-code">${node.code}</span>
           <strong>${place.name}</strong>
-          <small class="node-status">${current ? "当前位置" : selected ? "已选中" : readiness.label}</small>
+          <small class="node-status">${statusText}</small>
+          ${echo?.sticker ? `<span class="node-sticker" title="${escapeHtml(echo.sticker)}" aria-label="地点贴纸：${escapeHtml(echo.sticker)}"></span>` : ""}
         </button>
       `;
     })
     .join("");
-  const stateOrder = { ok: 0, light: 1, later: 2, current: 3 };
   const candidateCard = (place) => {
       const readiness = placeReadiness(place);
+      const mapState = placeMapState(place.id);
       const selected = place.id === selectedPlace.id;
       const tags = place.tags.map((tag, index) => `<span class="tag ${index === 1 ? "soft" : ""}">${tag}</span>`).join("");
-      const weatherTag = weatherPlaceTone(place.id, weather) === "good"
-        ? "天气适合"
-        : weatherPlaceTone(place.id, weather) === "slow"
-          ? "天气慢行"
-          : weatherPlaceTone(place.id, weather) === "block"
-            ? "天气低亮"
-            : `星桥天气：${weather.label}`;
+      const isIntent = place.id === intentPlace.id;
+      const routeText = mapRouteButtonText(readiness);
+      const placeDesc = placeCopy(place.id, "desc");
       return `
-        <article class="map-node ${selected ? "selected" : ""}">
+        <article class="map-node ${selected ? "selected" : ""} ${mapState.key} ${isIntent ? "intent" : ""}">
           <div>
             <h2>${place.name}</h2>
-            <p>${place.desc}</p>
+            <p>${placeDesc}</p>
             <div class="meta">
-              <span class="tag">${readiness.label}</span>
+              <span class="tag map-state-tag ${mapState.key}">${mapState.label}</span>
+              <span class="tag">${mapState.note}</span>
               ${selected ? `<span class="tag selected-tag">地图已选</span>` : ""}
-              <span class="tag warn">${weatherTag}</span>
+              ${echoTagHtml(place.id)}
               ${tags}
             </div>
+            ${echoDetailHtml(place.id)}
           </div>
-          <button type="button" data-travel="${place.id}">建议去</button>
+          <button type="button" data-travel="${place.id}">${routeText}</button>
         </article>
       `;
     };
@@ -2690,7 +3812,7 @@ function renderMap() {
       const cards = layer.placeIds
         .map((placeId) => getPlace(placeId))
         .filter((place) => place.id !== save.location)
-        .sort((a, b) => stateOrder[placeReadiness(a).state] - stateOrder[placeReadiness(b).state])
+        .sort((a, b) => placeMapState(a.id).order - placeMapState(b.id).order)
         .map(candidateCard)
         .join("");
       if (!cards) return "";
@@ -2706,7 +3828,62 @@ function renderMap() {
       `;
     })
     .join("");
+  const selectedReadiness = placeReadiness(selectedPlace);
+  const selectedMapState = placeMapState(selectedPlace.id);
+  const selectedRouteText = mapRouteButtonText(selectedReadiness);
+  const selectedDesc = placeCopy(selectedPlace.id, "desc");
+  const selectedStatusLine = selectedIsCurrent
+    ? `${selectedMapState.label} · 她现在就在这里，可以从这里看今日星卡。`
+    : `${selectedMapState.label} · 筱七当前仍在${currentPlace.name}，信号尚未接入。`;
+  const currentPlaceActionId = Object.keys(actions).find((actionId) => actions[actionId].place === selectedPlace.id);
+  const selectedActionHtml = selectedIsCurrent
+    ? `<div class="map-current-actions-stack">
+         <span class="map-current-place-pill">当前位置</span>
+         ${currentPlaceActionId ? `<button type="button" data-action-preview="${currentPlaceActionId}">${mapRouteButtonText(selectedReadiness)}</button>` : ""}
+       </div>`
+    : `<button type="button" data-travel="${selectedPlace.id}">${selectedRouteText}</button>`;
+  const sidePathPanel = sidePath
+    ? `
+      <section class="map-side-path" aria-label="今日侧径">
+        <div>
+          <span>今日侧径</span>
+          <h2>${sidePath.name}</h2>
+          <p>${sidePathCopy(sidePath, "text")}</p>
+          <strong>“${sidePathCopy(sidePath, "quote")}”</strong>
+        </div>
+        <button type="button" data-side-path="${sidePath.id}">轻触回声</button>
+      </section>
+    `
+    : completedSidePath
+      ? `
+      <section class="map-side-path completed" aria-label="今日侧径已留声">
+        <div>
+          <span>今日侧径</span>
+          <h2>${completedSidePath.name}已留声</h2>
+          <p>这条侧径今天已经被筱七轻轻收好，不会再次出现。去${getPlace(completedSidePath.placeId).name}旁边，可以看到留下的短句。</p>
+          <strong>“${escapeHtml(placeEcho(completedSidePath.placeId)?.phrase || sidePathCopy(completedSidePath, "quote"))}”</strong>
+        </div>
+        <button type="button" data-view-echo="${completedSidePath.placeId}">查看留声</button>
+      </section>
+    `
+      : `
+      <section class="map-side-path muted" aria-label="今日侧径">
+        <div>
+          <span>今日侧径</span>
+          <h2>今天没有临时侧径</h2>
+          <p>地图保持常规路线。先看信号增强的地点就好，不需要为了隐藏地点反复试探。</p>
+        </div>
+      </section>
+    `;
   map.innerHTML = `
+    <section class="map-intent-card" aria-label="今日地图建议">
+      <div>
+        <span>每日共航地图</span>
+        <h2>${intentPlace.name}</h2>
+        <p>${todayCard.wish} ${todayCard.reason}</p>
+      </div>
+      <strong>${todayAction?.label || todayCard.focus}</strong>
+    </section>
     <section class="star-map-panel" aria-label="星居地图可视化">
       <div class="star-map-head">
         <div>
@@ -2716,6 +3893,7 @@ function renderMap() {
         <strong>星桥天气：${weather.label}</strong>
       </div>
       <p class="star-map-weather">${weatherDetail(weather)} ${weather.mapNote || ""}</p>
+      ${mapStatusSummaryHtml(intentPlace.id)}
       <div class="map-layer-chips" aria-label="地图层级">
         ${layerChips}
       </div>
@@ -2727,29 +3905,33 @@ function renderMap() {
         <div class="map-zone zone-earth" aria-hidden="true"><span>近地接口</span></div>
         <svg class="star-map-lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
           ${routes}
+          ${sidePathRoutes}
         </svg>
         <div class="map-axis axis-x" aria-hidden="true"></div>
         <div class="map-axis axis-y" aria-hidden="true"></div>
         ${mapNodes}
+        ${sidePathNode}
       </div>
     </section>
-    <section class="map-current-card ${selectedIsCurrent ? "" : "selected"}" aria-label="地图选中说明">
+    <section class="map-current-card ${selectedIsCurrent ? "" : "selected"}" aria-label="地图选中说明" tabindex="-1">
       <i class="map-current-indicator" aria-hidden="true"></i>
       <div>
         <span>${selectedIsCurrent ? "她现在在这里" : "地图已选中"}</span>
         <h2>${selectedPlace.name}</h2>
-        <p>${
-          selectedIsCurrent
-            ? currentPlace.desc
-            : `${selectedPlace.desc} 筱七当前仍在${currentPlace.name}，路线尚未启动。`
-        }</p>
+        <p>${selectedDesc}</p>
+        <small>${selectedStatusLine}</small>
+        ${echoDetailHtml(selectedPlace.id)}
+      </div>
+      <div class="map-current-action">
+        ${selectedActionHtml}
       </div>
     </section>
+    ${sidePathPanel}
     <section class="map-travel-dialog hidden" id="mapTravelDialog" aria-live="polite"></section>
     <section class="map-list" aria-label="星居地点列表">
       <div class="panel-title map-list-title">
-        <h2>建议地点</h2>
-        <span>内层优先，外环短停</span>
+        <h2>地点信号</h2>
+        <span>信号增强 / 稳定 / 偏轻 / 校准中</span>
       </div>
       ${candidateGroups}
     </section>
@@ -2764,6 +3946,7 @@ function renderMapTravelDialog() {
   if (!pendingMapTravelPlaceId) {
     dialog.classList.add("hidden");
     dialog.innerHTML = "";
+    document.body.classList.remove("dialog-open");
     return;
   }
 
@@ -2771,21 +3954,39 @@ function renderMapTravelDialog() {
   const readiness = placeReadiness(place);
   const blocked = readiness.state === "later";
   const negotiated = readiness.state === "light";
-  const reason = readiness.care?.reason || (blocked ? "这条路线现在不适合。" : "这条路线可以慢一点。");
   const alternativeId = lightAlternativeActionId();
+  const mapState = placeMapState(place.id);
+  const dialogCopy = routeDialogCopy(place, readiness, alternativeId);
   dialog.classList.remove("hidden");
+  document.body.classList.add("dialog-open");
   dialog.innerHTML = `
-    <div class="map-dialog-card" role="dialog" aria-modal="false" aria-labelledby="mapDialogTitle">
-      <div>
-        <span>${blocked ? "路线暂时偏低" : negotiated ? "建议短停" : "建议去这里？"}</span>
-        <h2 id="mapDialogTitle">${place.name}</h2>
-        <p>${
-          blocked
-            ? `${reason} ${alternativeId ? `先试试「${actions[alternativeId].label}」。` : "先留在当前路线恢复。"}`
-            : negotiated
-              ? `${reason} 如果她接受，会以短停方式过去，不切换成强外出节奏。`
-              : `如果她接受，就让筱七从当前位置慢慢过去。`
-        }</p>
+    <div class="map-dialog-card ${blocked ? "blocked" : negotiated ? "light" : "ready"}" role="dialog" aria-modal="true" aria-labelledby="mapDialogTitle" aria-describedby="mapDialogCopy">
+      <div class="map-dialog-head">
+        <span class="map-dialog-mark" aria-hidden="true">${mapDialogSignalMark(readiness, mapState)}</span>
+        <div>
+          <span>${mapDialogSignalTitle(readiness, mapState)}</span>
+          <h2 id="mapDialogTitle">${place.name}</h2>
+        </div>
+      </div>
+      <p class="map-dialog-copy" id="mapDialogCopy">${dialogCopy}</p>
+      <div class="map-dialog-route" aria-label="路线状态">
+        <article>
+          <span>信号状态</span>
+          <strong>${mapState.label}</strong>
+        </article>
+        <article>
+          <span>当前位置</span>
+          <strong>${getPlace(save.location).name}</strong>
+        </article>
+        <article>
+          <span>行动提示</span>
+          <strong>${mapState.note}</strong>
+        </article>
+      </div>
+      <div class="map-dialog-place">
+        <span>地点说明</span>
+        <h3>${place.name}</h3>
+        <p>${placeCopy(place.id, "desc")}</p>
       </div>
       <div class="map-dialog-actions">
         <button class="ghost" type="button" data-map-dialog-close>先看看</button>
@@ -2794,6 +3995,7 @@ function renderMapTravelDialog() {
       </div>
     </div>
   `;
+  requestAnimationFrame(() => dialog.querySelector("[data-map-dialog-close]")?.focus());
 }
 
 function renderTodayCard() {
@@ -3017,9 +4219,10 @@ function renderForms() {
 }
 
 function switchTab(tabId) {
+  if (!document.querySelector(`.screen[data-screen="${tabId}"]`)) return;
   const previousTab = currentTab;
   currentTab = tabId;
-  if (tabId !== "map") pendingMapTravelPlaceId = null;
+  if (tabId !== "map") closeMapTravelDialog();
   if (tabId === "memory" && previousTab !== "memory") logPanelMode = "today";
   document.querySelectorAll(".screen").forEach((screen) => {
     screen.classList.toggle("active", screen.dataset.screen === tabId);
@@ -3031,14 +4234,21 @@ function switchTab(tabId) {
     renderMemory();
     renderHistory();
   }
+  if (tabId === "map") renderMap();
+  syncBgm();
 }
 
 function bindEvents() {
   document.addEventListener("click", (event) => {
+    unlockBgm();
+    playClickSfxFromEvent(event);
     if (applyDailyResetIfNeeded()) render();
 
     const tab = event.target.closest("[data-tab]");
-    if (tab) switchTab(tab.dataset.tab);
+    if (tab) {
+      switchTab(tab.dataset.tab);
+      return;
+    }
 
     const logMode = event.target.closest("[data-log-mode]");
     if (logMode) {
@@ -3055,6 +4265,13 @@ function bindEvents() {
       return;
     }
 
+    const viewEcho = event.target.closest("[data-view-echo]");
+    if (viewEcho) {
+      applyDailyResetIfNeeded();
+      viewPlaceEcho(viewEcho.dataset.viewEcho);
+      return;
+    }
+
     const mapSelect = event.target.closest("[data-map-select]");
     if (mapSelect) {
       applyDailyResetIfNeeded();
@@ -3064,7 +4281,7 @@ function bindEvents() {
 
     const mapDialogClose = event.target.closest("[data-map-dialog-close]");
     if (mapDialogClose) {
-      closeMapTravelDialog();
+      closeMapTravelDialog({ sound: true });
       return;
     }
 
@@ -3083,15 +4300,28 @@ function bindEvents() {
       return;
     }
 
+    const mapBackdrop = event.target.closest("#mapTravelDialog");
+    if (mapBackdrop && event.target === mapBackdrop) {
+      closeMapTravelDialog({ sound: true });
+      return;
+    }
+
+    const mapSidePath = event.target.closest("[data-side-path]");
+    if (mapSidePath) {
+      applyDailyResetIfNeeded();
+      triggerMapSidePath(mapSidePath.dataset.sidePath);
+      return;
+    }
+
     const nightBackdrop = event.target.closest("#nightDialog");
     if (nightBackdrop && event.target === nightBackdrop) {
-      closeNightDialog();
+      closeNightDialog({ sound: true });
       return;
     }
 
     const nightClose = event.target.closest("[data-night-close]");
     if (nightClose) {
-      closeNightDialog();
+      closeNightDialog({ sound: true });
       return;
     }
 
@@ -3150,7 +4380,10 @@ function bindEvents() {
     const travel = event.target.closest("[data-travel]");
     if (travel) {
       applyDailyResetIfNeeded();
-      travelTo(travel.dataset.travel);
+      selectedMapPlaceId = travel.dataset.travel;
+      openMapTravelDialog(travel.dataset.travel);
+      renderMap();
+      return;
     }
 
     const form = event.target.closest("[data-form]");
@@ -3161,7 +4394,12 @@ function bindEvents() {
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !document.getElementById("nightDialog")?.classList.contains("hidden")) closeNightDialog();
+    if (event.key !== "Escape") return;
+    if (!document.getElementById("mapTravelDialog")?.classList.contains("hidden")) {
+      closeMapTravelDialog({ sound: true });
+      return;
+    }
+    if (!document.getElementById("nightDialog")?.classList.contains("hidden")) closeNightDialog({ sound: true });
   });
 
   document.getElementById("resetBtn").addEventListener("click", () => {
@@ -3190,6 +4428,7 @@ setInterval(() => {
   } else {
     renderHeader();
   }
+  syncBgm();
 }, 60000);
 
 if ("serviceWorker" in navigator) {

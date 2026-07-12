@@ -1,4 +1,4 @@
-const BUILD_VERSION = "20260710-home-color-v71";
+const BUILD_VERSION = "20260713-place-bgm-v84";
 const CACHE_NAME = `xiaoqi-star-home-${BUILD_VERSION}`;
 const ASSETS = [
   `./?v=${BUILD_VERSION}`,
@@ -13,6 +13,17 @@ const ASSETS = [
   "./assets/ui/wardrobe-display.png",
   "./assets/icons/icon-192.png",
   "./assets/icons/icon-512.png",
+  "./assets/audio/sfx/ui-interface/Audio/glass_002.ogg",
+  "./assets/audio/sfx/ui-interface/Audio/drop_001.ogg",
+  "./assets/audio/sfx/ui-interface/Audio/minimize_009.ogg",
+  "./assets/audio/sfx/ui-interface/Audio/confirmation_004.ogg",
+  "./assets/audio/sfx/open-game-art-ui/ui_ogg/chimes.ogg",
+  "./assets/audio/bgm/home-daily/slow-stride-loop.ogg",
+  "./assets/audio/bgm/home-night/heavenly-loop.ogg",
+  "./assets/audio/bgm/relaxed-places/elevate-soft-piano.ogg",
+  "./assets/audio/bgm/relaxed-places/a-new-town.mp3",
+  "./assets/audio/bgm/map-space/out-there.ogg",
+  "./assets/audio/bgm/hidden-route/cathedral-forest-ambient-loop.ogg",
 ];
 
 self.addEventListener("install", (event) => {
