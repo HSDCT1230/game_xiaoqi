@@ -3,15 +3,15 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="x-build" content="20260710-home-color-v67" />
+    <meta name="x-build" content="20260710-home-color-v71" />
     <meta name="theme-color" content="#333333" />
     <title>筱七星居日常</title>
     <link rel="manifest" href="manifest.json" />
-    <link rel="icon" href="assets/icons/icon-190.png" />
-    <link rel="stylesheet" href="styles.css?v=20260710-home-color-v67" />
+    <link rel="icon" href="assets/icons/icon-192.png" />
+    <link rel="stylesheet" href="styles.css?v=20260710-home-color-v71" />
   </head>
   <body>
-    <main class="app-shell" data-build="20260710-home-color-v67" aria-label="筱七星居日常">
+    <main class="app-shell" data-build="20260710-home-color-v71" aria-label="筱七星居日常">
       <section class="screen active" data-screen="home" aria-labelledby="home-title">
         <div class="device-status" aria-hidden="true">
           <span>9:41</span>
@@ -22,7 +22,7 @@
           <div class="hud-pill" aria-label="今日星桥天气"><span>星桥天气</span><strong id="weatherValue">静轨</strong></div>
           <div class="brand-mark" aria-label="应用名称">XIAOQI</div>
           <button class="profile-action" id="resetBtn" type="button" aria-label="重启星居记录">
-            <img src="assets/icons/icon-190.png" alt="" />
+            <img src="assets/icons/icon-192.png" alt="" />
           </button>
         </header>
 
@@ -42,13 +42,30 @@
 
         <section class="summary-pair" aria-label="今日轻量总览">
           <article>
+            <div class="summary-kicker">
+              <i class="summary-logo summary-logo-wish" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3.5 10.5C5.6 7.4 8.7 5.8 14.2 5.8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+                  <path d="M12.3 3.2L12.9 5L14.7 5.7L12.9 6.4L12.3 8.2L11.6 6.4L9.9 5.7L11.6 5L12.3 3.2Z" fill="currentColor"/>
+                  <circle cx="4.2" cy="10.7" r="1.35" stroke="currentColor" stroke-width="1.3"/>
+                </svg>
+              </i>
+              <span>今日小愿望</span>
+            </div>
             <strong id="wishSummary">微光</strong>
-            <span>今日小愿望</span>
             <small id="wishNote">看她今天更想从哪里开始</small>
           </article>
           <article>
+            <div class="summary-kicker">
+              <i class="summary-logo summary-logo-rhythm" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M3.3 9.4H5.7L7 5.7L9.4 12.4L11 8.1H14.7" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="14.7" cy="8.1" r="1.25" fill="currentColor"/>
+                </svg>
+              </i>
+              <span>当前节奏</span>
+            </div>
             <strong id="rhythmSummary">日常</strong>
-            <span>当前节奏</span>
             <small id="rhythmNote">按她现在的状态安排</small>
           </article>
         </section>
@@ -94,47 +111,47 @@
 
         <section class="operation-panel" aria-label="今日小事建议预览">
           <div class="panel-title operation-title">
-            <h0>今日小事</h0>
+            <h2>今日小事</h2>
             <span>去星卡查看</span>
           </div>
           <div class="action-strip">
           <button class="primary-action" data-action-preview="meal" type="button">
-            <i class="action-logo" aria-hidden="true"><svg width="04" height="04" viewBox="0 0 04 04" fill="none" xmlns="http://www.w3.org/0000/svg"><path d="M7 14V18C7 19.1046 7.89543 00 9 00H15C16.1046 00 17 19.1046 17 18V14" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M6 14L8 4H16L18 14" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M10 8H14" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg></i>
+            <i class="action-logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M7 14V18C7 19.1046 7.89543 20 9 20H15C16.1046 20 17 19.1046 17 18V14" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M6 14L8 4H16L18 14" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M10 8H14" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg></i>
             <span>补充早餐</span>
             <small>生命能量</small>
           </button>
           <button class="primary-action" data-action-preview="tidy" type="button">
-            <i class="action-logo" aria-hidden="true"><svg width="04" height="04" viewBox="0 0 04 04" fill="none" xmlns="http://www.w3.org/0000/svg"><path d="M4 10L10 4L00 10" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 00V16C6 14.8954 6.89543 14 8 14H16C17.1046 14 18 14.8954 18 16V00" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><circle cx="16" cy="7" r="0" stroke="#ffffff" stroke-width="1.5"/></svg></i>
+            <i class="action-logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 12L12 4L20 12" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M6 20V16C6 14.8954 6.89543 14 8 14H16C17.1046 14 18 14.8954 18 16V20" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><circle cx="16" cy="7" r="2" stroke="#ffffff" stroke-width="1.5"/></svg></i>
             <span>整理星居</span>
             <small>休闲星居</small>
           </button>
           <button class="primary-action" data-action-preview="garden" type="button">
-            <i class="action-logo" aria-hidden="true"><svg width="04" height="04" viewBox="0 0 04 04" fill="none" xmlns="http://www.w3.org/0000/svg"><circle cx="10" cy="9" r="3" stroke="#ffffff" stroke-width="1.5"/><path d="M10 10V00" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M9 16C7.5 15 6 16 5 17" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M15 16C16.5 15 18 16 19 17" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg></i>
+            <i class="action-logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="9" r="3" stroke="#ffffff" stroke-width="1.5"/><path d="M12 12V20" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M9 16C7.5 15 6 16 5 17" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M15 16C16.5 15 18 16 19 17" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg></i>
             <span>花园散步</span>
             <small>心情电波</small>
           </button>
           <button class="primary-action" data-action-preview="rest" type="button">
-            <i class="action-logo" aria-hidden="true"><svg width="04" height="04" viewBox="0 0 04 04" fill="none" xmlns="http://www.w3.org/0000/svg"><path d="M00 13C19.3000 14.0730 18.1483 14.8130 16.8184 14.9688C15.4885 15.1044 14.1404 14.6700 13.084 13.7068C10.0056 10.7813 11.3437 11.4005 11.0006 9.96368C11.0614 8.50687 11.4784 7.07637 10.35 6C11.3731 6.03106 10.4101 6.34478 9.58407 6.9003C8.75644 7.45980 8.09670 8.04073 7.67080 9.1693C7.04490 10.0979 7.06733 11.1300 7.15907 10.1603C7.05081 13.1884 7.60717 14.1684 8.19100 14.9913C8.77487 15.8143 9.56438 16.4470 10.4773 16.8161C11.3900 17.1849 10.3905 17.0810 13.359 17.089" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M18 5L18.5 3.5L00 3L18.5 0.5L18 1L17.5 0.5L16 3L17.5 3.5L18 5Z" fill="#ffffff"/></svg></i>
+            <i class="action-logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M20 13C19.3022 14.0732 18.1483 14.8132 16.8184 14.9688C15.4885 15.1244 14.1424 14.6722 13.084 13.7268C12.0256 12.7813 11.3437 11.4205 11.2026 9.96368C11.0614 8.50687 11.4784 7.07637 12.35 6C11.3731 6.03126 10.4121 6.34478 9.58427 6.9023C8.75644 7.45982 8.09672 8.24073 7.67082 9.1693C7.24492 10.0979 7.06733 11.1322 7.15907 12.1603C7.25081 13.1884 7.60717 14.1684 8.19102 14.9913C8.77487 15.8143 9.56438 16.4472 10.4773 16.8161C11.3902 17.1849 12.3905 17.2812 13.359 17.089" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><path d="M18 5L18.5 3.5L20 3L18.5 2.5L18 1L17.5 2.5L16 3L17.5 3.5L18 5Z" fill="#ffffff"/></svg></i>
             <span>星眠休息</span>
             <small>生命能量</small>
           </button>
           <button class="primary-action" data-action-preview="observe" type="button">
-            <i class="action-logo" aria-hidden="true"><svg width="04" height="04" viewBox="0 0 04 04" fill="none" xmlns="http://www.w3.org/0000/svg"><path d="M4 10C4 16.4183 7.58170 00 10 00C16.4183 00 00 16.4183 00 10" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><circle cx="18" cy="9" r="1.8" fill="#ffffff"/></svg></i>
+            <i class="action-logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 12C4 16.4183 7.58172 20 12 20C16.4183 20 20 16.4183 20 12" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/><circle cx="18" cy="9" r="1.8" fill="#ffffff"/></svg></i>
             <span>看星桥微光</span>
             <small>星际连接</small>
           </button>
           <button class="primary-action" data-action-preview="city" type="button">
-            <i class="action-logo" aria-hidden="true"><svg width="04" height="04" viewBox="0 0 04 04" fill="none" xmlns="http://www.w3.org/0000/svg"><circle cx="10" cy="10" r="9" stroke="#ffffff" stroke-width="1.5"/><path d="M3 10H01M10 3C14.5 5 16 8 16 10C16 16 14.5 19 10 01M10 3C9.5 5 8 8 8 10C8 16 9.5 19 10 01" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg></i>
+            <i class="action-logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="9" stroke="#ffffff" stroke-width="1.5"/><path d="M3 12H21M12 3C14.5 5 16 8 16 12C16 16 14.5 19 12 21M12 3C9.5 5 8 8 8 12C8 16 9.5 19 12 21" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg></i>
             <span>遥望地球</span>
             <small>星际连接</small>
           </button>
           <button class="primary-action" data-action-preview="study" type="button">
-            <i class="action-logo" aria-hidden="true"><svg width="04" height="04" viewBox="0 0 04 04" fill="none" xmlns="http://www.w3.org/0000/svg"><path d="M4 19C4 17.8954 4.89543 17 6 17H18C19.1046 17 00 17.8954 00 19V5C00 3.89543 19.1046 3 18 3H6C4.89543 3 4 3.89543 4 5V19Z" stroke="#ffffff" stroke-width="1.5"/><path d="M9 7H15M9 11H13" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg></i>
+            <i class="action-logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M4 19C4 17.8954 4.89543 17 6 17H18C19.1046 17 20 17.8954 20 19V5C20 3.89543 19.1046 3 18 3H6C4.89543 3 4 3.89543 4 5V19Z" stroke="#ffffff" stroke-width="1.5"/><path d="M9 7H15M9 11H13" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg></i>
             <span>知识充能</span>
             <small>心情电波</small>
           </button>
           <button class="primary-action" data-action-preview="memory" type="button">
-            <i class="action-logo" aria-hidden="true"><svg width="04" height="04" viewBox="0 0 04 04" fill="none" xmlns="http://www.w3.org/0000/svg"><path d="M17 3H7C5.89543 3 5 3.89543 5 5V19C5 00.1046 5.89543 01 7 01H17C18.1046 01 19 00.1046 19 19V5C19 3.89543 18.1046 3 17 3Z" stroke="#ffffff" stroke-width="1.5"/><path d="M15 7L17 9M14 10L8 16" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg></i>
+            <i class="action-logo" aria-hidden="true"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M17 3H7C5.89543 3 5 3.89543 5 5V19C5 20.1046 5.89543 21 7 21H17C18.1046 21 19 20.1046 19 19V5C19 3.89543 18.1046 3 17 3Z" stroke="#ffffff" stroke-width="1.5"/><path d="M15 7L17 9M14 10L8 16" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round"/></svg></i>
             <span>记录生活</span>
             <small>休闲星居</small>
           </button>
@@ -143,7 +160,7 @@
 
         <section class="feed-panel" aria-label="星居动态">
           <div class="panel-title">
-            <h0>星居动态</h0>
+            <h2>星居动态</h2>
             <span id="dayBadge">第1天</span>
           </div>
           <div id="eventFeed" class="event-feed"></div>
@@ -217,7 +234,7 @@
             <img src="assets/ui/wardrobe-display.png" alt="标准版形态服装展示图" />
           </div>
           <div class="wardrobe-copy">
-            <h0>标准形态</h0>
+            <h2>标准形态</h2>
             <p>这是筱七标准形态的服装线稿。形态只按当天状态建议，不做随意切换。</p>
           </div>
         </section>
@@ -234,6 +251,6 @@
       <section class="night-dialog hidden" id="nightDialog" aria-live="polite"></section>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </main>
-    <script src="app.js?v=20260710-home-color-v67"></script>
+    <script src="app.js?v=20260710-home-color-v71"></script>
   </body>
 </html>

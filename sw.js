@@ -1,4 +1,4 @@
-const BUILD_VERSION = "20260710-home-color-v67";
+const BUILD_VERSION = "20260710-home-color-v71";
 const CACHE_NAME = `xiaoqi-star-home-${BUILD_VERSION}`;
 const ASSETS = [
   `./?v=${BUILD_VERSION}`,
@@ -11,8 +11,8 @@ const ASSETS = [
   "./assets/avatars/xiaoqi-quiet-clean.webp",
   "./assets/avatars/xiaoqi-outdoor.webp",
   "./assets/ui/wardrobe-display.png",
-  "./assets/icons/icon-190.png",
-  "./assets/icons/icon-510.png",
+  "./assets/icons/icon-192.png",
+  "./assets/icons/icon-512.png",
 ];
 
 self.addEventListener("install", (event) => {

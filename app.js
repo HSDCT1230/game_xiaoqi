@@ -1,4 +1,4 @@
-const BUILD_VERSION = "20260710-home-color-v67";
+const BUILD_VERSION = "20260710-home-color-v71";
 const STORAGE_KEY = "xiaoqi-star-home-save-v3-lite";
 const DAILY_RESET_HOUR = 3;
 const NIGHT_OPEN_HOUR = 20;
@@ -33,7 +33,7 @@ const weatherPool = [
     summary: "余辉",
     daily: "星桥天气：跃迁余辉。远处跃迁留下短时光尾，观测台信号会亮一小段时间，适合短观测后回到星居。",
     note: "外环出现短时光尾，观测台会更容易收到轻信号。",
-    effect: "观测台信号增强，适合短观测。",
+    effect: "观测台信号增强，短看一眼就好。",
     scheduleNote: "观测台有短时窗口，看一眼就收住。",
     mapNote: "外环短时高亮，近地接口只适合轻触。",
     signal: true,
@@ -1692,7 +1692,7 @@ function rhythmInfo() {
   }
   return {
     title: "日常",
-    note: "没有特别事件，也可以把今天过稳。",
+    note: "无特别事件，把今天过稳。",
     guide: "适合整理、散步或写一句日志。",
   };
 }
@@ -1940,7 +1940,7 @@ function actionButtonState(actionId, isMain = false) {
   const textMap = {
     done: "已完成",
     move: "去地图",
-    blocked: "查看原因",
+    blocked: "本卡原因",
     light: "短路线",
     ready: "建议行动",
   };
@@ -2010,7 +2010,7 @@ function renderScheduleActionCard(actionId, featuredIds = new Set(), mainActionI
                <span>下一步：${nextStepText}</span>
                ${
                  shouldCloseDay
-                   ? `<button class="reason-next close-day" type="button" data-action-reason-night>${nightGate.canConfirm ? "查看今日收尾" : "查看节奏说明"}</button>`
+                   ? `<button class="reason-next close-day" type="button" data-action-reason-night>${nightGate.canConfirm ? "打开收尾面板" : "打开节奏面板"}</button>`
                    : alternativeId
                      ? `<button class="reason-next" type="button" data-action-reason-next="${alternativeId}">查看${actions[alternativeId].label}</button>`
                      : ""
@@ -2100,7 +2100,7 @@ function showActionAdvice(actionId) {
   const line = `${action.label}先放在桌边。${reason ? `筱七的理由是：${reason}。` : ""}${alternativeCopy(actionId)}`;
   setSpeech(line);
   const focused = focusActionReason(actionId);
-  showToast(focused ? "已定位到原因和下一步。" : "星卡轻轻亮起，先看她的理由。");
+  showToast(focused ? "已定位到本卡原因和下一步。" : "星卡轻轻亮起，先看她的理由。");
 }
 
 function homeActionPreviewCopy(actionId) {
@@ -2121,7 +2121,7 @@ function homeActionPreviewCopy(actionId) {
   }
   if (["later", "hold"].includes(readiness.tone)) {
     return {
-      speech: `${action.label}先作为提醒。状态提示：${readiness.hint}。进星卡可查看原因。`,
+      speech: `${action.label}先作为提醒。状态提示：${readiness.hint}。进星卡可看本卡原因。`,
       toast: "星卡已亮起，先看她的理由。",
     };
   }
@@ -2390,21 +2390,56 @@ function openNightDialog(trigger = document.activeElement) {
   const pending = Object.keys(actions).filter((actionId) => !save.done?.[actionId] && !["rest", "memory", "tidy"].includes(actionId));
   const gate = nightPaceGate();
   const canConfirm = gate.canConfirm;
+  const rhythmLabel = canConfirm ? "可收尾" : completed >= 3 ? "留白中" : gate.phase === "settling" ? "刚开始" : gate.phase === "cooldown" ? "缓冲中" : "日间节奏";
+  const availableCopy = canConfirm
+    ? "可以确认晚安，也可以先整理日志、把星居灯调暗。"
+    : completed >= 3
+      ? "主行动已经够了，记录生活、整理星居和休息仍然可以慢慢做。"
+      : "先做一两件轻日常，晚上20:00后再自然收尾。";
+  dialog.classList.remove("rhythm-dialog", "night-ready-dialog");
+  dialog.classList.add(canConfirm ? "night-ready-dialog" : "rhythm-dialog");
   dialog.classList.remove("hidden");
   document.body.classList.add("dialog-open");
   dialog.innerHTML = `
-    <div class="night-dialog-card" role="dialog" aria-modal="true" aria-labelledby="nightDialogTitle" aria-describedby="nightDialogSummary">
-      <div>
-        <span>${canConfirm ? "今日收尾" : "现实节奏"}</span>
-        <h2 id="nightDialogTitle">${canConfirm ? "和筱七确认晚安" : gate.title}</h2>
-        <p>${gate.detail}</p>
+    <div class="night-dialog-card ${canConfirm ? "ready" : "rhythm"}" role="dialog" aria-modal="true" aria-labelledby="nightDialogTitle" aria-describedby="nightDialogSummary">
+      <div class="night-dialog-head">
+        <span class="night-dialog-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M4 11.4H7.2L8.9 6.4L12 15.7L14.1 9.4H18" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="18" cy="9.4" r="1.6" fill="currentColor"/>
+          </svg>
+        </span>
+        <div>
+          <span class="night-dialog-eyebrow">${canConfirm ? "今日收尾" : "节奏面板"}</span>
+          <h2 id="nightDialogTitle">${canConfirm ? "和筱七确认晚安" : gate.title}</h2>
+        </div>
       </div>
-      <div class="night-summary" id="nightDialogSummary" aria-label="晚安前的今日状态">
-        <strong>今天已完成 ${completed} 段日常</strong>
-        <span>${pending.length ? "其余安排会留到明天，不会算作失败。" : "今天的安排已经收好。"}</span>
-        <span>${gate.summary}</span>
+      <p class="night-dialog-lede">${gate.detail}</p>
+      <div class="night-summary" aria-label="晚安前的今日状态">
+        <div>
+          <span>已收日常</span>
+          <strong>${completed} 段</strong>
+        </div>
+        <div>
+          <span>当前节奏</span>
+          <strong>${rhythmLabel}</strong>
+        </div>
       </div>
-      <div class="night-dialog-actions">
+      <div class="rhythm-brief" id="nightDialogSummary">
+        <article>
+          <span>为什么</span>
+          <p>${gate.summary}</p>
+        </article>
+        <article>
+          <span>现在可做</span>
+          <p>${availableCopy}</p>
+        </article>
+        <article>
+          <span>下一步</span>
+          <p>${pending.length ? gate.nextStep : "今天的安排已经收好，可以只保留轻记录。"}</p>
+        </article>
+      </div>
+      <div class="night-dialog-actions ${canConfirm ? "" : "single"}">
         <button class="ghost" type="button" data-night-close>${canConfirm ? "暂不收尾" : "知道了"}</button>
         ${canConfirm ? '<button type="button" data-night-confirm>确认晚安</button>' : ""}
       </div>
@@ -2417,6 +2452,7 @@ function closeNightDialog() {
   if (!dialog) return;
   dialog.classList.add("hidden");
   dialog.innerHTML = "";
+  dialog.classList.remove("rhythm-dialog", "night-ready-dialog");
   document.body.classList.remove("dialog-open");
   const trigger = nightDialogTrigger;
   nightDialogTrigger = null;
@@ -2843,7 +2879,7 @@ function renderTodayCard() {
         <p>${save.done?.nightReview ? "今天不再接新行动，凌晨3点会把记录归档。" : nightGate.canConfirm ? "晚安不是立即跳过一天：先确认今日回顾，再让筱七回星眠舱休息。" : nightGate.summary}</p>
       </div>
       <button type="button" data-night ${save.done?.nightReview ? "disabled" : ""}>
-        ${save.done?.nightReview ? "已收尾" : nightGate.canConfirm ? "查看收尾" : "查看节奏"}
+        ${save.done?.nightReview ? "已收尾" : nightGate.canConfirm ? "收尾面板" : "节奏面板"}
       </button>
     </section>
   `;
