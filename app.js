@@ -1,4 +1,4 @@
-const BUILD_VERSION = "20260713-place-bgm-v84";
+const BUILD_VERSION = "20260713-audio-volume-v94";
 const STORAGE_KEY = "xiaoqi-star-home-save-v3-lite";
 const DAILY_RESET_HOUR = 3;
 const NIGHT_OPEN_HOUR = 20;
@@ -9,59 +9,59 @@ const audioSettings = {
   uiTap: {
     label: "轻触按钮",
     file: "sfx/ui-interface/Audio/glass_002.ogg",
-    volume: 0.16,
+    volume: 0.19,
   },
   dialogClose: {
     label: "关闭弹窗",
     file: "sfx/ui-interface/Audio/minimize_009.ogg",
-    volume: 0.12,
+    volume: 0.15,
   },
   softPrompt: {
     label: "柔和提示",
     file: "sfx/ui-interface/Audio/drop_001.ogg",
-    volume: 0.1,
+    volume: 0.13,
   },
   phraseCollect: {
     label: "短句收藏",
     file: "sfx/open-game-art-ui/ui_ogg/chimes.ogg",
-    volume: 0.12,
+    volume: 0.16,
   },
   routeOpen: {
     label: "路线打开",
     file: "sfx/ui-interface/Audio/confirmation_004.ogg",
-    volume: 0.14,
+    volume: 0.17,
   },
 };
 const bgmSettings = {
   homeDaily: {
     label: "星居日常",
     file: "bgm/home-daily/slow-stride-loop.ogg",
-    volume: 0.18,
+    volume: 0.22,
   },
   homeNight: {
     label: "星眠晚间",
     file: "bgm/home-night/heavenly-loop.ogg",
-    volume: 0.15,
+    volume: 0.18,
   },
   nutritionCabin: {
     label: "营养舱",
     file: "bgm/relaxed-places/elevate-soft-piano.ogg",
-    volume: 0.12,
+    volume: 0.15,
   },
   emotionGarden: {
     label: "情绪花园",
     file: "bgm/relaxed-places/a-new-town.mp3",
-    volume: 0.11,
+    volume: 0.14,
   },
   mapSpace: {
-    label: "地图观测",
+    label: "观测台远鸣",
     file: "bgm/map-space/out-there.ogg",
-    volume: 0.14,
+    volume: 0.17,
   },
   earthWindow: {
     label: "地球窗口",
     file: "bgm/hidden-route/cathedral-forest-ambient-loop.ogg",
-    volume: 0.12,
+    volume: 0.15,
   },
 };
 
@@ -1618,12 +1618,15 @@ function getBgmAudio(key) {
 }
 
 function resolveBgmKey() {
-  if (save.location === "city") return "earthWindow";
-  if (save.location === "sleep") return "homeNight";
-  if (save.location === "nutrition") return "nutritionCabin";
-  if (save.location === "garden") return "emotionGarden";
-  if (save.location === "observatory" || currentTab === "map") return "mapSpace";
-  if (isNight()) return "homeNight";
+  const placeBgmKey =
+    {
+      city: "earthWindow",
+      sleep: "homeNight",
+      nutrition: "nutritionCabin",
+      garden: "emotionGarden",
+      observatory: "mapSpace",
+    }[save.location] || "";
+  if (placeBgmKey) return placeBgmKey;
   return "homeDaily";
 }
 
@@ -2707,50 +2710,208 @@ function statusHint(key) {
 
 function rhythmInfo() {
   const completed = completedActionIds().length;
+  if (save.done?.nightReview) {
+    return {
+      title: "收尾",
+      note: "今天已经收好，星眠舱保持低噪。",
+      guide: "只留日志、回看，或明天再继续。",
+    };
+  }
   if (completed >= 3) {
     const nightGate = nightPaceGate();
     return {
       title: nightGate.canConfirm ? "收尾" : "留白",
-      note: nightGate.canConfirm ? "今天可以慢慢收好，等你主动确认晚安。" : nightGate.summary,
-      guide: nightGate.canConfirm ? "适合记录、整理，或确认晚安。" : nightGate.nextStep,
+      note: nightGate.canConfirm ? "夜色到了，可以把今天温柔收住。" : "日常已经落下几段，后面给她一点空白。",
+      guide: nightGate.canConfirm ? "适合写日志、整理，或确认晚安。" : "看看日志、整理一小处，晚点再回来。",
     };
   }
   if (save.status.energy < 36) {
     return {
       title: "低电量",
-      note: "先把身体感接回来，远路线稍后。",
-      guide: "优先早餐、星眠或短休息。",
+      note: "先照顾身体，不把她推向远路线。",
+      guide: "早餐、星眠或短休息更合适。",
     };
   }
   if (save.hidden.pressure > 70 || save.status.mood < 42) {
     return {
       title: "慢慢来",
-      note: "今天适合轻一点，不催她立刻回应。",
-      guide: "适合短路线、整理或安静停留。",
+      note: "外界噪声有点多，今天轻声慢走。",
+      guide: "短路线、整理或安静停留更合适。",
     };
   }
   if (save.status.connection > 68 && save.hidden.curiosity > 58 && save.status.energy > 48) {
     return {
       title: "好奇",
-      note: "可以看一点远端信号，但不要停太久。",
-      guide: "适合短观测、知识充能或遥望地球。",
+      note: "远端信号亮着，但只适合短看。",
+      guide: "短观测、知识充能或遥望地球都可以。",
     };
   }
   if (save.hidden.rhythm > 70 && save.hidden.pressure < 58) {
     return {
       title: "日常",
-      note: "状态比较稳，可以按星卡顺序慢慢来。",
-      guide: "适合 1-3 个日常安排。",
+      note: "星居稳住了，可以顺着一件小事慢慢走。",
+      guide: "整理、记录、散步都不用赶。",
     };
   }
   return {
     title: "日常",
-    note: "无特别事件，把今天过稳。",
-    guide: "适合整理、散步或写一句日志。",
+    note: "没有特别事件也很好，今天走轻一点。",
+    guide: "适合整理、散步，或写下一句话。",
   };
 }
 function rhythmWord() {
   return rhythmInfo().title;
+}
+
+function setElementText(id, text) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = text;
+}
+
+function homePlaceStickerLabel(placeId = save.location) {
+  const labels = {
+    hall: "中",
+    sleep: "眠",
+    nutrition: "补",
+    garden: "叶",
+    knowledge: "知",
+    observatory: "观",
+    city: "地",
+  };
+  return labels[placeId] || getPlace(placeId).name.slice(0, 1);
+}
+
+function homeSignalSkin(mapState) {
+  if (mapState.key === "bright") return "bright";
+  if (mapState.key === "slow") return "slow";
+  if (mapState.key === "low") return "low";
+  return "steady";
+}
+
+function homeRhythmSkin(rhythm) {
+  if (["收尾", "留白"].includes(rhythm.title)) return "closing";
+  if (rhythm.title === "低电量") return "low";
+  if (rhythm.title === "慢慢来") return "slow";
+  if (rhythm.title === "好奇") return "curious";
+  return "daily";
+}
+
+function homeRhythmBadge(rhythm) {
+  if (rhythm.title === "收尾") return "收灯";
+  if (rhythm.title === "留白") return "留白";
+  if (rhythm.title === "低电量") return "恢复";
+  if (rhythm.title === "慢慢来") return "轻走";
+  if (rhythm.title === "好奇") return "短看";
+  return "安稳";
+}
+
+function homeWishActionTag(actionId) {
+  const labels = {
+    meal: "热补给",
+    tidy: "整理一角",
+    garden: "短散步",
+    study: "轻资料",
+    memory: "一句话",
+    observe: "短观测",
+    city: "短遥望",
+    rest: "低噪",
+  };
+  return labels[actionId] || "轻日常";
+}
+
+function homeWishLine(todayCard, actionId, place) {
+  const lines = {
+    meal: "想先补一点热的，让身体慢慢醒来。",
+    tidy: "想把星居收成舒服的样子。",
+    garden: "想去花园走一小段，让心情落平。",
+    study: "想读一页地球资料，看懂一点就好。",
+    memory: "想把今天的一句话先写下来。",
+    observe: "想去观测台看一眼微光，看见就回来。",
+    city: "想隔着窗口看一会儿地球，再回星居。",
+    rest: "想把灯调暗一点，先休息一会儿。",
+  };
+  return todayCard.wish || lines[actionId] || `想在${place.name}停一小会儿。`;
+}
+
+function homeWishRouteLine(actionId, place, mapState, readiness) {
+  const actionLines = {
+    meal: "先补一点热的，别急着开始。",
+    tidy: "只整理一小处，让房间舒服。",
+    garden: "走一小段，风和叶影够了。",
+    study: "读一页就收，不把信息铺满。",
+    memory: "写下一句话，让今天有个落点。",
+    observe: "只看一段微光，看见就回来。",
+    city: "隔窗看一会儿地球，再回星居。",
+    rest: "把灯调低，短短休息一会儿。",
+  };
+  const actionLine = actionLines[actionId] || "慢慢靠近，不需要赶。";
+  if (save.done?.nightReview) return "今天已经收好，星眠舱保持低噪就好。";
+  if (readiness.tone === "done") return "这个小愿望已经放进日志，后面慢慢来。";
+  if (["later", "hold"].includes(readiness.tone) || mapState.key === "low") {
+    return `${place.name}还在校准，先换个更轻的方向。`;
+  }
+  if (readiness.tone === "move") return `${place.name}${mapState.label}，先从地图慢慢过去。`;
+  if (readiness.tone === "light" || mapState.key === "slow") return `${place.name}适合短停，${actionLine}`;
+  if (mapState.key === "bright") return `${place.name}信号增强，${actionLine}`;
+  return `${place.name}信号稳定，${actionLine}`;
+}
+
+function homeWishSignalLabel(mapState, readiness) {
+  if (save.done?.nightReview) return "已收好";
+  if (readiness.tone === "done") return "已回应";
+  if (["later", "hold"].includes(readiness.tone)) return "先缓缓";
+  if (readiness.tone === "light") return "短停";
+  return mapState.label;
+}
+
+function homeRhythmNowLabel(rhythm) {
+  const completed = completedActionIds().length;
+  if (save.done?.nightReview) return "已经收灯";
+  if (completed >= 3) return "只留轻记录";
+  if (rhythm.title === "低电量") return "只接低噪恢复";
+  if (rhythm.title === "慢慢来") return "一件轻事就好";
+  if (rhythm.title === "好奇") return "短看，不追远";
+  return completed ? "慢慢过下一件" : "从轻日常开始";
+}
+
+function homeRhythmCloseLabel(rhythm) {
+  const completed = completedActionIds().length;
+  const nightGate = nightPaceGate();
+  if (save.done?.nightReview) return "明天再开灯";
+  if (nightGate.canConfirm) return "可以说晚安";
+  if (completed >= 3) return "给今天留白";
+  if (rhythm.title === "低电量") return "有困意就停";
+  if (rhythm.title === "慢慢来") return "松一点就好";
+  if (rhythm.title === "好奇") return "看见就回来";
+  return completed ? "做完就歇会儿" : "不用马上填满";
+}
+
+function renderHomeSummary(todayCard, rhythm) {
+  const action = actions[todayCard.action] || actions.memory;
+  const place = getPlace(action?.place || save.location);
+  const mapState = placeMapState(place.id);
+  const readiness = actionReadiness(todayCard.action);
+  const actionMeta = actionScheduleMeta[todayCard.action] || {};
+  const wishCard = document.getElementById("wishCard");
+  const rhythmCard = document.getElementById("rhythmCard");
+
+  if (wishCard) wishCard.dataset.signal = homeSignalSkin(mapState);
+  if (wishCard) wishCard.dataset.readiness = readiness.tone || "ok";
+  if (rhythmCard) rhythmCard.dataset.rhythm = homeRhythmSkin(rhythm);
+
+  setElementText("wishSummary", action?.label || todayCard.focus || todayCard.summary);
+  setElementText("wishNote", homeWishLine(todayCard, todayCard.action, place));
+  setElementText("wishPlaceSticker", homePlaceStickerLabel(place.id));
+  setElementText("wishSignalBadge", homeWishSignalLabel(mapState, readiness));
+  setElementText("wishPlaceName", place.name);
+  setElementText("wishActionTag", homeWishActionTag(todayCard.action) || actionMeta.role || "轻日常");
+  setElementText("wishRouteMeta", homeWishRouteLine(todayCard.action, place, mapState, readiness));
+
+  setElementText("rhythmSummary", rhythm.title);
+  setElementText("rhythmNote", rhythm.note);
+  setElementText("rhythmStatusBadge", homeRhythmBadge(rhythm));
+  setElementText("rhythmNowLabel", homeRhythmNowLabel(rhythm));
+  setElementText("rhythmCloseLabel", homeRhythmCloseLabel(rhythm));
 }
 
 function weatherBrief(weather = getWeather()) {
@@ -3403,8 +3564,46 @@ function viewPlaceEcho(placeId) {
   });
 }
 
+function guideFromCurrentMapPlace(placeId = save.location) {
+  const place = getPlace(placeId);
+  const todayCard = getTodayCard();
+  const todayAction = actions[todayCard.action];
+  const intentPlace = getPlace(todayAction?.place || save.location);
+
+  if (place.id !== save.location) {
+    selectedMapPlaceId = place.id;
+    renderMap();
+    showToast(`已选中${place.name}。`);
+    return;
+  }
+
+  if (todayAction && intentPlace.id === place.id) {
+    setSpeech(`筱七已经在${place.name}，这段路线不用再点亮。下一步去星卡看「${todayAction.label}」，再决定完整做还是走短路线。`);
+    showToast("已带你到今日星卡。");
+    focusScheduleAction(todayCard.action);
+    return;
+  }
+
+  selectedMapPlaceId = intentPlace.id;
+  renderMap();
+  setSpeech(`筱七已经在${place.name}，这里不用再点亮。今日信号增强在${intentPlace.name}，先看看那条路线，再决定要不要过去。`);
+  showToast(`已选中${intentPlace.name}。`);
+  requestAnimationFrame(() => {
+    const target = document.querySelector(".map-current-card");
+    if (!target) return;
+    target.classList.add("map-echo-focus");
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    setTimeout(() => target.classList.remove("map-echo-focus"), 1400);
+  });
+}
+
 function openMapTravelDialog(placeId) {
-  pendingMapTravelPlaceId = getPlace(placeId).id;
+  const place = getPlace(placeId);
+  if (place.id === save.location) {
+    guideFromCurrentMapPlace(place.id);
+    return;
+  }
+  pendingMapTravelPlaceId = place.id;
   renderMapTravelDialog();
 }
 
@@ -3627,10 +3826,7 @@ function renderHeader() {
   document.getElementById("weatherValue").textContent = weather.short;
   document.getElementById("dailyProgress").style.width = `${progress}%`;
   document.getElementById("dailyProgressText").textContent = `D${earthDays}`;
-  document.getElementById("wishSummary").textContent = todayCard.focus || todayCard.summary;
-  document.getElementById("rhythmSummary").textContent = rhythm.title;
-  document.getElementById("wishNote").textContent = todayCard.hint || todayCard.reason;
-  document.getElementById("rhythmNote").textContent = rhythm.note;
+  renderHomeSummary(todayCard, rhythm);
   document.getElementById("locationPrompt").textContent = `${todayCard.focus || todayCard.summary} · 去看今日星卡`;
   document.getElementById("earthDaysValue").textContent = `第${earthDays}天`;
   document.getElementById("resetClockText").textContent = `稳定${Math.max(1, Number(save.stableDays || 1))}天`;
@@ -3832,14 +4028,17 @@ function renderMap() {
   const selectedMapState = placeMapState(selectedPlace.id);
   const selectedRouteText = mapRouteButtonText(selectedReadiness);
   const selectedDesc = placeCopy(selectedPlace.id, "desc");
+  const selectedIsIntent = selectedPlace.id === intentPlace.id;
   const selectedStatusLine = selectedIsCurrent
-    ? `${selectedMapState.label} · 她现在就在这里，可以从这里看今日星卡。`
+    ? selectedIsIntent
+      ? `${selectedMapState.label} · 她已经在这里，不需要点亮路线。下一步看今日星卡。`
+      : `${selectedMapState.label} · 她已经在这里，不需要点亮路线。下一步看${intentPlace.name}的信号。`
     : `${selectedMapState.label} · 筱七当前仍在${currentPlace.name}，信号尚未接入。`;
-  const currentPlaceActionId = Object.keys(actions).find((actionId) => actions[actionId].place === selectedPlace.id);
+  const currentGuideLabel = selectedIsIntent ? "看星卡" : "看今日路线";
   const selectedActionHtml = selectedIsCurrent
     ? `<div class="map-current-actions-stack">
          <span class="map-current-place-pill">当前位置</span>
-         ${currentPlaceActionId ? `<button type="button" data-action-preview="${currentPlaceActionId}">${mapRouteButtonText(selectedReadiness)}</button>` : ""}
+         <button class="map-current-guide" type="button" data-map-current-guide="${selectedPlace.id}">${currentGuideLabel}</button>
        </div>`
     : `<button type="button" data-travel="${selectedPlace.id}">${selectedRouteText}</button>`;
   const sidePathPanel = sidePath
@@ -4374,6 +4573,13 @@ function bindEvents() {
       setSpeech(copy.speech);
       showToast(copy.toast);
       focusScheduleAction(actionId);
+      return;
+    }
+
+    const mapCurrentGuide = event.target.closest("[data-map-current-guide]");
+    if (mapCurrentGuide) {
+      applyDailyResetIfNeeded();
+      guideFromCurrentMapPlace(mapCurrentGuide.dataset.mapCurrentGuide);
       return;
     }
 

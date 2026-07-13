@@ -1,4 +1,4 @@
-const BUILD_VERSION = "20260713-place-bgm-v84";
+const BUILD_VERSION = "20260713-audio-volume-v94";
 const CACHE_NAME = `xiaoqi-star-home-${BUILD_VERSION}`;
 const ASSETS = [
   `./?v=${BUILD_VERSION}`,

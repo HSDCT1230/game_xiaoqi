@@ -3,21 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="x-build" content="20260713-place-bgm-v84" />
+    <meta name="x-build" content="20260713-audio-volume-v94" />
     <meta name="theme-color" content="#333333" />
     <title>筱七星居日常</title>
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="assets/icons/icon-192.png" />
-    <link rel="stylesheet" href="styles.css?v=20260713-place-bgm-v84" />
+    <link rel="stylesheet" href="styles.css?v=20260713-audio-volume-v94" />
   </head>
   <body>
-    <main class="app-shell" data-build="20260713-place-bgm-v84" aria-label="筱七星居日常">
+    <main class="app-shell" data-build="20260713-audio-volume-v94" aria-label="筱七星居日常">
       <section class="screen active" data-screen="home" aria-labelledby="home-title">
-        <div class="device-status" aria-hidden="true">
-          <span>9:41</span>
-          <span class="device-icons">••• 5G ▱</span>
-        </div>
-
         <header class="topbar home-topbar">
           <div class="hud-pill" aria-label="今日星桥天气"><span>星桥天气</span><strong id="weatherValue">静轨</strong></div>
           <div class="brand-mark" aria-label="应用名称">XIAOQI</div>
@@ -41,7 +36,12 @@
         </section>
 
         <section class="summary-pair" aria-label="今日轻量总览">
-          <article>
+          <article class="summary-card summary-wish-card" id="wishCard" data-signal="steady">
+            <div class="wish-route-art" aria-hidden="true">
+              <span></span>
+              <i></i>
+              <b></b>
+            </div>
             <div class="summary-kicker">
               <i class="summary-logo summary-logo-wish" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -52,10 +52,23 @@
               </i>
               <span>今日小愿望</span>
             </div>
-            <strong id="wishSummary">微光</strong>
-            <small id="wishNote">看她今天更想从哪里开始</small>
+            <div class="wish-card-main">
+              <div class="wish-place-sticker" aria-hidden="true">
+                <span id="wishPlaceSticker">中</span>
+              </div>
+              <div class="wish-copy">
+                <strong id="wishSummary">记录生活</strong>
+                <small id="wishNote">她想先留下一句话</small>
+              </div>
+            </div>
+            <div class="wish-card-meta" aria-label="今日小愿望地点状态">
+              <span id="wishSignalBadge">信号稳定</span>
+              <span id="wishPlaceName">星图中庭</span>
+              <span id="wishActionTag">一句话</span>
+            </div>
+            <p class="wish-route-note" id="wishRouteMeta">星图中庭信号稳定，慢慢开始就好。</p>
           </article>
-          <article>
+          <article class="summary-card summary-rhythm-card" id="rhythmCard" data-rhythm="daily">
             <div class="summary-kicker">
               <i class="summary-logo summary-logo-rhythm" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -65,8 +78,26 @@
               </i>
               <span>当前节奏</span>
             </div>
-            <strong id="rhythmSummary">日常</strong>
-            <small id="rhythmNote">按她现在的状态安排</small>
+            <div class="rhythm-readout">
+              <strong id="rhythmSummary">日常</strong>
+              <span id="rhythmStatusBadge">稳定</span>
+            </div>
+            <small id="rhythmNote">没有特别事件也很好，今天走轻一点。</small>
+            <div class="rhythm-meter" aria-hidden="true">
+              <i></i>
+              <i></i>
+              <i></i>
+            </div>
+            <div class="rhythm-guide-grid" aria-label="当前节奏建议">
+              <article>
+                <span>今天力度</span>
+                <strong id="rhythmNowLabel">从轻日常开始</strong>
+              </article>
+              <article>
+                <span>留白提醒</span>
+                <strong id="rhythmCloseLabel">不用马上填满</strong>
+              </article>
+            </div>
           </article>
         </section>
 
@@ -251,6 +282,6 @@
       <section class="night-dialog hidden" id="nightDialog" aria-live="polite"></section>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </main>
-    <script src="app.js?v=20260713-place-bgm-v84"></script>
+    <script src="app.js?v=20260713-audio-volume-v94"></script>
   </body>
 </html>

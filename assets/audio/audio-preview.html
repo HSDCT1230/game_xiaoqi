@@ -245,62 +245,62 @@
   <script>
     const groups = [
       {
-        title: "BGM：地点与界面氛围（真实配置）",
-        note: "对应 app.js 的 bgmSettings 与 resolveBgmKey。地点优先级：地球窗口、星眠舱、营养舱、情绪花园、观测台/地图页、夜间、默认日常。",
+        title: "BGM：地点氛围（真实配置）",
+        note: "对应 app.js 的 bgmSettings 与 resolveBgmKey。BGM 只以筱七当前地点为准，地图页只负责查看路线，不再单独切歌。",
         tracks: [
           {
             title: "星居日常 / homeDaily",
             file: "bgm/home-daily/slow-stride-loop.ogg",
             source: "Slow Stride",
             sourceUrl: "https://opengameart.org/content/slow-stride",
-            volume: "运行音量 0.18",
-            use: "默认首页、星卡、日志、形态",
-            reason: "当不在特殊地点、不是地图页且不是夜间时播放。"
+            volume: "运行音量 0.22",
+            use: "星图中庭、知识塔、默认日常界面",
+            reason: "筱七位于没有专属 BGM 的日常地点时播放；打开地图页也会继续保持这条。"
           },
           {
             title: "星眠晚间 / homeNight",
             file: "bgm/home-night/heavenly-loop.ogg",
             source: "Heavenly Loop",
             sourceUrl: "https://opengameart.org/content/heavenly-loop",
-            volume: "运行音量 0.15",
-            use: "星眠舱、夜间低噪",
-            reason: "筱七位于星眠舱时播放；非特殊地点的夜间也会回到这条。"
+            volume: "运行音量 0.18",
+            use: "星眠舱",
+            reason: "筱七位于星眠舱时播放；晚安流程会先把她带回星眠舱，再进入低噪氛围。"
           },
           {
             title: "营养舱 / nutritionCabin",
             file: "bgm/relaxed-places/elevate-soft-piano.ogg",
             source: "Elevate The Game Music Pack",
             sourceUrl: "https://opengameart.org/content/elevate-the-game-music-pack",
-            volume: "运行音量 0.12",
+            volume: "运行音量 0.15",
             use: "营养舱、轻补给、温热日常",
-            reason: "筱七位于营养舱时播放，优先级高于地图页 BGM。"
+            reason: "筱七位于营养舱时播放；打开地图页也会继续保持这条。"
           },
           {
             title: "情绪花园 / emotionGarden",
             file: "bgm/relaxed-places/a-new-town.mp3",
             source: "A New Town",
             sourceUrl: "https://opengameart.org/content/a-new-town-rpg-theme",
-            volume: "运行音量 0.11",
+            volume: "运行音量 0.14",
             use: "情绪花园、叶影、温和散步",
-            reason: "筱七位于情绪花园时播放，优先级高于地图页 BGM。"
+            reason: "筱七位于情绪花园时播放；打开地图页也会继续保持这条。"
           },
           {
-            title: "地图观测 / mapSpace",
+            title: "观测台远鸣 / mapSpace",
             file: "bgm/map-space/out-there.ogg",
             source: "Space Music: Out There",
             sourceUrl: "https://opengameart.org/content/space-music-out-there",
-            volume: "运行音量 0.14",
-            use: "地图页、观测台",
-            reason: "筱七位于观测台，或当前打开地图页且不在更高优先级地点时播放。"
+            volume: "运行音量 0.17",
+            use: "观测台",
+            reason: "只有筱七真的来到观测台时播放；在星图中庭打开地图不会切到这条。"
           },
           {
             title: "地球窗口 / earthWindow",
             file: "bgm/hidden-route/cathedral-forest-ambient-loop.ogg",
             source: "Cathedral in the forest ambient loop",
             sourceUrl: "https://opengameart.org/content/cathedral-in-the-forest-ambient-loop",
-            volume: "运行音量 0.12",
+            volume: "运行音量 0.15",
             use: "远处城市、地球窗口",
-            reason: "筱七位于远处城市 / 地球窗口时播放，是当前最高优先级地点 BGM。"
+            reason: "筱七位于远处城市 / 地球窗口时播放；打开地图页也会继续保持这条。"
           }
         ]
       },
@@ -313,7 +313,7 @@
             file: "sfx/ui-interface/Audio/glass_002.ogg",
             source: "Kenney Interface Sounds",
             sourceUrl: "https://kenney.nl/assets/interface-sounds",
-            volume: "运行音量 0.16",
+            volume: "运行音量 0.19",
             use: "普通按钮、tab、地图选择、日志切换",
             reason: "全局点击反馈；路线按钮、关闭按钮和侧径按钮会使用各自专门音效或跳过。"
           },
@@ -322,7 +322,7 @@
             file: "sfx/ui-interface/Audio/minimize_009.ogg",
             source: "Kenney Interface Sounds",
             sourceUrl: "https://kenney.nl/assets/interface-sounds",
-            volume: "运行音量 0.12",
+            volume: "运行音量 0.15",
             use: "路线弹窗关闭、晚安弹窗关闭",
             reason: "点击关闭按钮或弹窗背景关闭时触发。"
           },
@@ -331,7 +331,7 @@
             file: "sfx/ui-interface/Audio/drop_001.ogg",
             source: "Kenney Interface Sounds",
             sourceUrl: "https://kenney.nl/assets/interface-sounds",
-            volume: "运行音量 0.10",
+            volume: "运行音量 0.13",
             use: "toast 温和提示",
             reason: "showToast 默认提示音；刚播放过点击音时会避让，减少叠音。"
           },
@@ -340,7 +340,7 @@
             file: "sfx/open-game-art-ui/ui_ogg/chimes.ogg",
             source: "UI Sound Effects",
             sourceUrl: "https://opengameart.org/content/ui-sound-effects-button-clicks-user-feedback-notifications",
-            volume: "运行音量 0.12",
+            volume: "运行音量 0.16",
             use: "今日侧径留下地点回声",
             reason: "触发侧径并留下短句、贴纸、地点回声时播放。"
           },
@@ -349,7 +349,7 @@
             file: "sfx/ui-interface/Audio/confirmation_004.ogg",
             source: "Kenney Interface Sounds",
             sourceUrl: "https://kenney.nl/assets/interface-sounds",
-            volume: "运行音量 0.14",
+            volume: "运行音量 0.17",
             use: "地图路线按钮",
             reason: "点击 data-travel 路线按钮、打开路线确认弹窗时播放。"
           }
