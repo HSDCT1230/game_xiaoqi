@@ -1,423 +1,460 @@
 <!doctype html>
 <html lang="zh-CN">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>小栖音频真实配置试听</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --bg: #f6f4ef;
-      --panel: #ffffff;
-      --ink: #24303a;
-      --muted: #66717c;
-      --line: #dcd7cb;
-      --accent: #26706d;
-      --accent-soft: #dff0ed;
-      --warn: #8a5d22;
-      --shadow: 0 18px 44px rgba(51, 58, 65, 0.12);
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      min-height: 100vh;
-      background:
-        linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(246, 244, 239, 0.96)),
-        radial-gradient(circle at 18% 12%, rgba(38, 112, 109, 0.12), transparent 26rem),
-        var(--bg);
-      color: var(--ink);
-      font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-      line-height: 1.55;
-    }
-
-    main {
-      width: min(1120px, calc(100% - 32px));
-      margin: 0 auto;
-      padding: 34px 0 48px;
-    }
-
-    header {
-      display: grid;
-      gap: 14px;
-      margin-bottom: 22px;
-    }
-
-    h1,
-    h2,
-    p {
-      margin: 0;
-    }
-
-    h1 {
-      font-size: clamp(26px, 4vw, 42px);
-      font-weight: 750;
-      letter-spacing: 0;
-    }
-
-    .lede {
-      max-width: 760px;
-      color: var(--muted);
-      font-size: 15px;
-    }
-
-    .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      align-items: center;
-      justify-content: space-between;
-      margin: 24px 0;
-      padding: 12px;
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.72);
-    }
-
-    .status {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    button {
-      border: 1px solid rgba(38, 112, 109, 0.24);
-      border-radius: 8px;
-      background: var(--accent);
-      color: #fff;
-      cursor: pointer;
-      font: inherit;
-      font-size: 14px;
-      min-height: 38px;
-      padding: 8px 13px;
-    }
-
-    button:hover {
-      filter: brightness(0.96);
-    }
-
-    .grid {
-      display: grid;
-      gap: 16px;
-    }
-
-    .group {
-      border: 1px solid var(--line);
-      border-radius: 8px;
-      background: rgba(255, 255, 255, 0.78);
-      box-shadow: var(--shadow);
-      overflow: hidden;
-    }
-
-    .group-head {
-      display: grid;
-      gap: 4px;
-      padding: 18px 18px 14px;
-      border-bottom: 1px solid var(--line);
-      background: rgba(255, 255, 255, 0.66);
-    }
-
-    h2 {
-      font-size: 18px;
-      letter-spacing: 0;
-    }
-
-    .group-note {
-      color: var(--muted);
-      font-size: 13px;
-    }
-
-    .tracks {
-      display: grid;
-      gap: 0;
-    }
-
-    .track {
-      display: grid;
-      grid-template-columns: minmax(210px, 0.92fr) minmax(260px, 1.18fr);
-      gap: 16px;
-      align-items: center;
-      padding: 15px 18px;
-      border-top: 1px solid rgba(220, 215, 203, 0.72);
-    }
-
-    .track:first-child {
-      border-top: 0;
-    }
-
-    .track strong {
-      display: block;
-      margin-bottom: 4px;
-      font-size: 15px;
-    }
-
-    .track small {
-      display: block;
-      color: var(--muted);
-      font-size: 12px;
-      overflow-wrap: anywhere;
-    }
-
-    .tagline {
-      display: inline-flex;
-      align-items: center;
-      min-height: 24px;
-      margin-top: 8px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 12px;
-      font-weight: 650;
-    }
-
-    audio {
-      width: 100%;
-      min-width: 0;
-    }
-
-    .meta {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 12px;
-      margin-top: 7px;
-      color: var(--muted);
-      font-size: 12px;
-    }
-
-    .meta a {
-      color: var(--accent);
-      text-decoration: none;
-    }
-
-    .meta a:hover {
-      text-decoration: underline;
-    }
-
-    .reason {
-      flex-basis: 100%;
-      color: #51626c;
-    }
-
-    .notice {
-      margin-top: 18px;
-      color: var(--warn);
-      font-size: 13px;
-    }
-
-    @media (max-width: 740px) {
-      main {
-        width: min(100% - 22px, 1120px);
-        padding-top: 22px;
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>筱七音频真实配置试听</title>
+    <style>
+      :root {
+        color-scheme: dark;
+        --bg: #1d2020;
+        --panel: #2a2d2c;
+        --panel-soft: #343734;
+        --line: rgba(255, 255, 255, 0.12);
+        --text: #f5f1e8;
+        --muted: #c4c7b8;
+        --green: #8fca62;
+        --gold: #e4c06d;
+        --blue: #83b8ce;
       }
 
-      .track {
-        grid-template-columns: 1fr;
-        gap: 10px;
-        padding: 14px;
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background:
+          radial-gradient(circle at 18% 10%, rgba(143, 202, 98, 0.18), transparent 28rem),
+          radial-gradient(circle at 82% 0%, rgba(131, 184, 206, 0.16), transparent 30rem),
+          var(--bg);
+        color: var(--text);
+        font-family:
+          Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          "Microsoft YaHei", "PingFang SC", sans-serif;
+      }
+
+      main {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 36px 0 48px;
+      }
+
+      header {
+        display: grid;
+        gap: 12px;
+        margin-bottom: 22px;
+      }
+
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+
+      h1 {
+        font-size: clamp(26px, 5vw, 46px);
+        line-height: 1.06;
+        letter-spacing: 0;
+      }
+
+      .lede {
+        max-width: 780px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.8;
+      }
+
+      .toolbar {
+        position: sticky;
+        top: 0;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 18px 0 24px;
+        padding: 12px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(29, 32, 32, 0.9);
+        backdrop-filter: blur(16px);
+      }
+
+      .status {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      button {
+        min-height: 38px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        border-radius: 8px;
+        background: #3b3f38;
+        color: var(--text);
+        padding: 0 14px;
+        font: inherit;
+        cursor: pointer;
+      }
+
+      button:hover {
+        border-color: rgba(228, 192, 109, 0.7);
+      }
+
+      .grid {
+        display: grid;
+        gap: 18px;
+      }
+
+      .group {
+        display: grid;
+        gap: 14px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        background: rgba(42, 45, 44, 0.82);
+        padding: 16px;
       }
 
       .group-head {
-        padding: 16px 14px 12px;
+        display: grid;
+        gap: 6px;
       }
-    }
-  </style>
-</head>
-<body>
-  <main>
-    <header>
-      <h1>小栖音频真实配置试听</h1>
-      <p class="lede">这里按照当前游戏运行配置生成，只展示已经接入的 BGM 和 SFX。若某个音频没有在 app.js 或 sw.js 中配置，就不会出现在这页。</p>
-    </header>
 
-    <div class="toolbar">
-      <div class="status" id="status">已加载真实运行配置：6 类 BGM、5 类 SFX。</div>
-      <button type="button" id="stopAll">全部暂停</button>
-    </div>
-
-    <section class="grid" id="catalog" aria-label="真实音频配置"></section>
-
-    <p class="notice">本页只用于核对真实配置和离线试听。BGM 在游戏里会在首次点击后解锁播放；SFX 会按交互触发。</p>
-  </main>
-
-  <script>
-    const groups = [
-      {
-        title: "BGM：地点氛围（真实配置）",
-        note: "对应 app.js 的 bgmSettings 与 resolveBgmKey。BGM 只以筱七当前地点为准，地图页只负责查看路线，不再单独切歌。",
-        tracks: [
-          {
-            title: "星居日常 / homeDaily",
-            file: "bgm/home-daily/slow-stride-loop.ogg",
-            source: "Slow Stride",
-            sourceUrl: "https://opengameart.org/content/slow-stride",
-            volume: "运行音量 0.22",
-            use: "星图中庭、知识塔、默认日常界面",
-            reason: "筱七位于没有专属 BGM 的日常地点时播放；打开地图页也会继续保持这条。"
-          },
-          {
-            title: "星眠晚间 / homeNight",
-            file: "bgm/home-night/heavenly-loop.ogg",
-            source: "Heavenly Loop",
-            sourceUrl: "https://opengameart.org/content/heavenly-loop",
-            volume: "运行音量 0.18",
-            use: "星眠舱",
-            reason: "筱七位于星眠舱时播放；晚安流程会先把她带回星眠舱，再进入低噪氛围。"
-          },
-          {
-            title: "营养舱 / nutritionCabin",
-            file: "bgm/relaxed-places/elevate-soft-piano.ogg",
-            source: "Elevate The Game Music Pack",
-            sourceUrl: "https://opengameart.org/content/elevate-the-game-music-pack",
-            volume: "运行音量 0.15",
-            use: "营养舱、轻补给、温热日常",
-            reason: "筱七位于营养舱时播放；打开地图页也会继续保持这条。"
-          },
-          {
-            title: "情绪花园 / emotionGarden",
-            file: "bgm/relaxed-places/a-new-town.mp3",
-            source: "A New Town",
-            sourceUrl: "https://opengameart.org/content/a-new-town-rpg-theme",
-            volume: "运行音量 0.14",
-            use: "情绪花园、叶影、温和散步",
-            reason: "筱七位于情绪花园时播放；打开地图页也会继续保持这条。"
-          },
-          {
-            title: "观测台远鸣 / mapSpace",
-            file: "bgm/map-space/out-there.ogg",
-            source: "Space Music: Out There",
-            sourceUrl: "https://opengameart.org/content/space-music-out-there",
-            volume: "运行音量 0.17",
-            use: "观测台",
-            reason: "只有筱七真的来到观测台时播放；在星图中庭打开地图不会切到这条。"
-          },
-          {
-            title: "地球窗口 / earthWindow",
-            file: "bgm/hidden-route/cathedral-forest-ambient-loop.ogg",
-            source: "Cathedral in the forest ambient loop",
-            sourceUrl: "https://opengameart.org/content/cathedral-in-the-forest-ambient-loop",
-            volume: "运行音量 0.15",
-            use: "远处城市、地球窗口",
-            reason: "筱七位于远处城市 / 地球窗口时播放；打开地图页也会继续保持这条。"
-          }
-        ]
-      },
-      {
-        title: "SFX：界面反馈（真实配置）",
-        note: "对应 app.js 的 audioSettings。这里仅列当前游戏实际触发的 5 类 SFX。",
-        tracks: [
-          {
-            title: "轻触按钮 / uiTap",
-            file: "sfx/ui-interface/Audio/glass_002.ogg",
-            source: "Kenney Interface Sounds",
-            sourceUrl: "https://kenney.nl/assets/interface-sounds",
-            volume: "运行音量 0.19",
-            use: "普通按钮、tab、地图选择、日志切换",
-            reason: "全局点击反馈；路线按钮、关闭按钮和侧径按钮会使用各自专门音效或跳过。"
-          },
-          {
-            title: "关闭弹窗 / dialogClose",
-            file: "sfx/ui-interface/Audio/minimize_009.ogg",
-            source: "Kenney Interface Sounds",
-            sourceUrl: "https://kenney.nl/assets/interface-sounds",
-            volume: "运行音量 0.15",
-            use: "路线弹窗关闭、晚安弹窗关闭",
-            reason: "点击关闭按钮或弹窗背景关闭时触发。"
-          },
-          {
-            title: "柔和提示 / softPrompt",
-            file: "sfx/ui-interface/Audio/drop_001.ogg",
-            source: "Kenney Interface Sounds",
-            sourceUrl: "https://kenney.nl/assets/interface-sounds",
-            volume: "运行音量 0.13",
-            use: "toast 温和提示",
-            reason: "showToast 默认提示音；刚播放过点击音时会避让，减少叠音。"
-          },
-          {
-            title: "短句收藏 / phraseCollect",
-            file: "sfx/open-game-art-ui/ui_ogg/chimes.ogg",
-            source: "UI Sound Effects",
-            sourceUrl: "https://opengameart.org/content/ui-sound-effects-button-clicks-user-feedback-notifications",
-            volume: "运行音量 0.16",
-            use: "今日侧径留下地点回声",
-            reason: "触发侧径并留下短句、贴纸、地点回声时播放。"
-          },
-          {
-            title: "路线打开 / routeOpen",
-            file: "sfx/ui-interface/Audio/confirmation_004.ogg",
-            source: "Kenney Interface Sounds",
-            sourceUrl: "https://kenney.nl/assets/interface-sounds",
-            volume: "运行音量 0.17",
-            use: "地图路线按钮",
-            reason: "点击 data-travel 路线按钮、打开路线确认弹窗时播放。"
-          }
-        ]
+      .group-head h2 {
+        color: var(--gold);
+        font-size: 18px;
+        letter-spacing: 0;
       }
-    ];
-    const catalog = document.querySelector("#catalog");
-    const status = document.querySelector("#status");
 
-    const makeTrack = (track) => {
-      const article = document.createElement("article");
-      article.className = "track";
+      .group-note {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+      }
 
-      const info = document.createElement("div");
-      const title = document.createElement("strong");
-      title.textContent = track.title;
-      const file = document.createElement("small");
-      file.textContent = track.file;
-      const tag = document.createElement("span");
-      tag.className = "tagline";
-      tag.textContent = track.use;
-      info.append(title, file, tag);
+      .tracks {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 12px;
+      }
 
-      const playerWrap = document.createElement("div");
-      const audio = document.createElement("audio");
-      audio.controls = true;
-      audio.preload = "metadata";
-      audio.src = encodeURI(track.file);
-      audio.addEventListener("play", () => {
-        document.querySelectorAll("audio").forEach((other) => {
-          if (other !== audio) other.pause();
+      .track {
+        display: grid;
+        gap: 12px;
+        align-content: start;
+        min-height: 260px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.015));
+        padding: 14px;
+      }
+
+      .track strong {
+        display: block;
+        margin-bottom: 6px;
+        color: var(--text);
+        font-size: 16px;
+      }
+
+      .track small {
+        display: block;
+        overflow-wrap: anywhere;
+        color: var(--blue);
+        font-family: "Cascadia Code", Consolas, monospace;
+        font-size: 12px;
+        line-height: 1.45;
+      }
+
+      .tagline {
+        display: block;
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      audio {
+        display: block;
+        width: 100%;
+        height: 38px;
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+
+      .meta span,
+      .meta a {
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.16);
+        color: inherit;
+        padding: 5px 8px;
+        text-decoration: none;
+      }
+
+      .meta .reason {
+        width: 100%;
+        border-radius: 8px;
+        background: rgba(143, 202, 98, 0.09);
+      }
+
+      .notice {
+        margin-top: 18px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      @media (max-width: 640px) {
+        main {
+          width: min(100% - 20px, 1120px);
+          padding-top: 22px;
+        }
+
+        .toolbar {
+          align-items: stretch;
+          flex-direction: column;
+        }
+
+        button {
+          width: 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>筱七音频真实配置试听</h1>
+        <p class="lede">
+          这里按当前游戏运行配置生成，只展示已经接入 `app.js` 和 `sw.js` 的音频。BGM 播放器会按游戏内运行音量初始化，方便直接核对实际响度。
+        </p>
+      </header>
+
+      <div class="toolbar">
+        <div class="status" id="status">正在整理真实音频配置...</div>
+        <button type="button" id="stopAll">全部暂停</button>
+      </div>
+
+      <section class="grid" id="catalog" aria-label="真实音频配置"></section>
+
+      <p class="notice">
+        星图中庭已经改用“稳居钢琴”。星桥气象台打开时会临时切到“空城低频”，关闭后回到筱七当前位置对应的 BGM。
+      </p>
+    </main>
+
+    <script>
+      const groups = [
+        {
+          title: "BGM：地点与界面氛围",
+          note: "主要 BGM 仍以筱七当前位置为准；星桥气象台是弹窗期间的临时覆盖，关闭后自动恢复当前位置曲目。",
+          tracks: [
+            {
+              title: "星图中庭 / homeDaily / 稳居钢琴",
+              file: "bgm/relaxed-places/elevate-soft-piano.ogg",
+              source: "Elevate The Game Music Pack",
+              sourceUrl: "https://opengameart.org/content/elevate-the-game-music-pack",
+              runtimeVolume: 0.2,
+              use: "默认首页、星卡、日志、形态与没有专属曲目的日常位置",
+              reason: "替换原中庭日常曲，整体更稳、更安全，也能和休息向地点保持统一的治愈质感。",
+            },
+            {
+              title: "星桥气象台 / weatherStation / 空城低频",
+              file: "bgm/earth-window/emptycity.ogg",
+              source: "EmptyCity: Background Music",
+              sourceUrl: "https://opengameart.org/content/emptycity-background-music",
+              runtimeVolume: 0.95,
+              startAt: 4.2,
+              use: "打开星桥气象台时临时播放",
+              reason: "低频更像进入观测层的空间感；运行音量已大幅提高，关闭天气界面后会回到当前位置 BGM。",
+            },
+            {
+              title: "星眠晚间 / homeNight",
+              file: "bgm/home-night/heavenly-loop.ogg",
+              source: "Heavenly Loop",
+              sourceUrl: "https://opengameart.org/content/heavenly-loop",
+              runtimeVolume: 0.18,
+              use: "筱七位于星眠舱时播放",
+              reason: "用于低噪休息和晚安流程，保留更轻、更慢的夜间氛围。",
+            },
+            {
+              title: "营养舱 / nutritionCabin",
+              file: "bgm/relaxed-places/elevate-soft-piano.ogg",
+              source: "Elevate The Game Music Pack",
+              sourceUrl: "https://opengameart.org/content/elevate-the-game-music-pack",
+              runtimeVolume: 0.15,
+              use: "筱七位于营养舱时播放",
+              reason: "同一首钢琴在营养舱保持更低音量，用作轻补给和温热日常的底色。",
+            },
+            {
+              title: "情绪花园 / emotionGarden / 叶间竖琴",
+              file: "bgm/relaxed-places/a-new-town.mp3",
+              source: "A New Town",
+              sourceUrl: "https://opengameart.org/content/a-new-town-rpg-theme",
+              runtimeVolume: 0.14,
+              use: "筱七位于情绪花园时播放",
+              reason: "更轻松，像叶影和小路，适合短散步与情绪回落。",
+            },
+            {
+              title: "观测台远鸣 / mapSpace",
+              file: "bgm/map-space/out-there.ogg",
+              source: "Space Music: Out There",
+              sourceUrl: "https://opengameart.org/content/space-music-out-there",
+              runtimeVolume: 0.17,
+              use: "筱七位于观测台时播放",
+              reason: "只在真正到达观测台时播放，地图查看本身不会单独切到这首。",
+            },
+            {
+              title: "地球窗口 / earthWindow",
+              file: "bgm/hidden-route/cathedral-forest-ambient-loop.ogg",
+              source: "Cathedral in the forest ambient loop",
+              sourceUrl: "https://opengameart.org/content/cathedral-in-the-forest-ambient-loop",
+              runtimeVolume: 0.15,
+              use: "筱七位于远处城市 / 地球窗口时播放",
+              reason: "沿用之前确定的空灵环境声，更像隔着窗口看远处城市。",
+            },
+          ],
+        },
+        {
+          title: "SFX：界面反馈",
+          note: "这些是当前游戏实际触发的 5 类 SFX，按钮文字不受本页影响。",
+          tracks: [
+            {
+              title: "轻触按钮 / uiTap / 玻璃轻点",
+              file: "sfx/ui-interface/Audio/glass_002.ogg",
+              source: "Kenney Interface Sounds",
+              sourceUrl: "https://kenney.nl/assets/interface-sounds",
+              runtimeVolume: 0.19,
+              use: "普通按钮、tab、地图选择、日志切换",
+              reason: "全局轻触反馈；路线、关闭和侧径等特殊交互会使用各自专门音效或跳过。",
+            },
+            {
+              title: "关闭弹窗 / dialogClose / 轻收起",
+              file: "sfx/ui-interface/Audio/minimize_009.ogg",
+              source: "Kenney Interface Sounds",
+              sourceUrl: "https://kenney.nl/assets/interface-sounds",
+              runtimeVolume: 0.15,
+              use: "路线弹窗、天气弹窗和晚安弹窗关闭",
+              reason: "更像界面轻轻收回，不抢情绪。",
+            },
+            {
+              title: "柔和提示 / softPrompt",
+              file: "sfx/ui-interface/Audio/drop_001.ogg",
+              source: "Kenney Interface Sounds",
+              sourceUrl: "https://kenney.nl/assets/interface-sounds",
+              runtimeVolume: 0.13,
+              use: "toast 温和提示",
+              reason: "轻落下的感觉更柔和；刚播放过点击音时会自动避让，减少叠音。",
+            },
+            {
+              title: "星螺收藏 / phraseCollect",
+              file: "sfx/open-game-art-ui/ui_ogg/chimes.ogg",
+              source: "UI Sound Effects",
+              sourceUrl: "https://opengameart.org/content/ui-sound-effects-button-clicks-user-feedback-notifications",
+              runtimeVolume: 0.16,
+              use: "今日侧径或地点片刻落进星螺，收好小句子、贴纸和光点",
+              reason: "更像把一粒小光旋进星螺里的轻亮声。",
+            },
+            {
+              title: "路线打开 / routeOpen",
+              file: "sfx/ui-interface/Audio/confirmation_004.ogg",
+              source: "Kenney Interface Sounds",
+              sourceUrl: "https://kenney.nl/assets/interface-sounds",
+              runtimeVolume: 0.17,
+              use: "地图路线按钮",
+              reason: "短、轻，确认感明确，比 open 系列更不尖锐。",
+            },
+          ],
+        },
+      ];
+
+      const catalog = document.querySelector("#catalog");
+      const status = document.querySelector("#status");
+
+      const formatVolume = (volume) => Number(volume).toFixed(2).replace(/0$/, "").replace(/\.0$/, "");
+
+      const makeTrack = (track) => {
+        const article = document.createElement("article");
+        article.className = "track";
+
+        const info = document.createElement("div");
+        const title = document.createElement("strong");
+        title.textContent = track.title;
+        const file = document.createElement("small");
+        file.textContent = track.file;
+        const tag = document.createElement("span");
+        tag.className = "tagline";
+        tag.textContent = track.use;
+        info.append(title, file, tag);
+
+        const playerWrap = document.createElement("div");
+        const audio = document.createElement("audio");
+        audio.controls = true;
+        audio.preload = "metadata";
+        audio.src = encodeURI(track.file);
+        audio.volume = Math.max(0, Math.min(1, Number(track.runtimeVolume) || 1));
+        const startAt = Math.max(0, Number(track.startAt) || 0);
+        const applyStartAt = () => {
+          if (startAt <= 0 || audio.currentTime >= 0.35) return;
+          if (Number.isFinite(audio.duration) && audio.duration <= startAt + 0.5) return;
+          try {
+            audio.currentTime = startAt;
+          } catch (error) {}
+        };
+        audio.addEventListener("loadedmetadata", applyStartAt);
+        audio.addEventListener("play", () => {
+          applyStartAt();
+          document.querySelectorAll("audio").forEach((other) => {
+            if (other !== audio) other.pause();
+          });
+          status.textContent = `正在试听：${track.title}`;
         });
-        status.textContent = `正在试听：${track.title}`;
+
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        meta.innerHTML = `<span>运行音量 ${formatVolume(track.runtimeVolume)}</span>${track.startAt ? `<span>起播 ${track.startAt}s</span>` : ""}<a href="${encodeURI(track.file)}">打开文件</a><a href="${track.sourceUrl}" target="_blank" rel="noreferrer">${track.source}</a>`;
+        if (track.reason) {
+          const reason = document.createElement("span");
+          reason.className = "reason";
+          reason.textContent = `配置说明：${track.reason}`;
+          meta.append(reason);
+        }
+        playerWrap.append(audio, meta);
+
+        article.append(info, playerWrap);
+        return article;
+      };
+
+      groups.forEach((group) => {
+        const section = document.createElement("section");
+        section.className = "group";
+        section.innerHTML = `<div class="group-head"><h2>${group.title}</h2><p class="group-note">${group.note}</p></div>`;
+        const tracks = document.createElement("div");
+        tracks.className = "tracks";
+        group.tracks.forEach((track) => tracks.append(makeTrack(track)));
+        section.append(tracks);
+        catalog.append(section);
       });
 
-      const meta = document.createElement("div");
-      meta.className = "meta";
-      meta.innerHTML = `<span>建议音量 ${track.volume}</span><a href="${encodeURI(track.file)}">打开文件</a><a href="${track.sourceUrl}" target="_blank" rel="noreferrer">${track.source}</a>`;
-      if (track.reason) {
-        const reason = document.createElement("span");
-        reason.className = "reason";
-        reason.textContent = `配置说明：${track.reason}`;
-        meta.append(reason);
-      }
-      playerWrap.append(audio, meta);
+      const bgmCount = groups[0].tracks.length;
+      const sfxCount = groups[1].tracks.length;
+      status.textContent = `已加载真实运行配置：${bgmCount} 类 BGM、${sfxCount} 类 SFX。`;
 
-      article.append(info, playerWrap);
-      return article;
-    };
-
-    groups.forEach((group) => {
-      const section = document.createElement("section");
-      section.className = "group";
-      section.innerHTML = `<div class="group-head"><h2>${group.title}</h2><p class="group-note">${group.note}</p></div>`;
-      const tracks = document.createElement("div");
-      tracks.className = "tracks";
-      group.tracks.forEach((track) => tracks.append(makeTrack(track)));
-      section.append(tracks);
-      catalog.append(section);
-    });
-
-    document.querySelector("#stopAll").addEventListener("click", () => {
-      document.querySelectorAll("audio").forEach((audio) => {
-        audio.pause();
-        audio.currentTime = 0;
+      document.querySelector("#stopAll").addEventListener("click", () => {
+        document.querySelectorAll("audio").forEach((audio) => {
+          audio.pause();
+          audio.currentTime = 0;
+        });
+        status.textContent = "已暂停全部试听。";
       });
-      status.textContent = "已暂停全部试听。";
-    });
-  </script>
-</body>
+    </script>
+  </body>
 </html>

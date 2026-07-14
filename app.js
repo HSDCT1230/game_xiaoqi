@@ -1,4 +1,4 @@
-const BUILD_VERSION = "20260713-audio-volume-v94";
+const BUILD_VERSION = "20260714-v3-space-ui-v154";
 const STORAGE_KEY = "xiaoqi-star-home-save-v3-lite";
 const DAILY_RESET_HOUR = 3;
 const NIGHT_OPEN_HOUR = 20;
@@ -22,7 +22,7 @@ const audioSettings = {
     volume: 0.13,
   },
   phraseCollect: {
-    label: "短句收藏",
+    label: "星螺收藏",
     file: "sfx/open-game-art-ui/ui_ogg/chimes.ogg",
     volume: 0.16,
   },
@@ -34,9 +34,9 @@ const audioSettings = {
 };
 const bgmSettings = {
   homeDaily: {
-    label: "星居日常",
-    file: "bgm/home-daily/slow-stride-loop.ogg",
-    volume: 0.22,
+    label: "星图中庭",
+    file: "bgm/relaxed-places/elevate-soft-piano.ogg",
+    volume: 0.2,
   },
   homeNight: {
     label: "星眠晚间",
@@ -62,6 +62,13 @@ const bgmSettings = {
     label: "地球窗口",
     file: "bgm/hidden-route/cathedral-forest-ambient-loop.ogg",
     volume: 0.15,
+  },
+  weatherStation: {
+    label: "星桥气象台",
+    file: "bgm/earth-window/emptycity.ogg",
+    volume: 0.95,
+    startAt: 4.2,
+    restartOnEnter: true,
   },
 };
 
@@ -412,6 +419,66 @@ const weatherPool = [
 ];
 
 const weatherMeta = Object.fromEntries(weatherPool.map((weather) => [weather.id, weather]));
+const weatherStationGroups = [
+  {
+    id: "daily",
+    label: "日常轨道",
+    note: "让生活更顺的稳定天气",
+    weatherIds: ["quietOrbit", "solarThread", "thermalDrift", "neutrinoWhisper"],
+  },
+  {
+    id: "rest",
+    label: "静养天气",
+    note: "让路线放慢或向内收束",
+    weatherIds: ["darkfield", "gravityVeil", "coldLumen", "plasmaSnow"],
+  },
+  {
+    id: "signal",
+    label: "观测异象",
+    note: "短时增强外环与近地信号",
+    weatherIds: ["jumpGlimmer", "stardustTide", "magneticArc", "cometWake", "tidalLens", "auroraRift"],
+  },
+];
+
+const WEATHER_ART_BASE = "assets/ui/UI_elements%26sticker_assets/weather/";
+const weatherArtAssets = {
+  quietOrbit: "\u9759\u8f68\u6674\u5e26.png",
+  jumpGlimmer: "\u8dc3\u8fc1\u4f59\u8f89.png",
+  stardustTide: "\u661f\u5c18\u56de\u6f6e.png",
+  darkfield: "\u6697\u57df\u9759\u573a.png",
+  magneticArc: "\u78c1\u5f27\u4f4e\u9e23.png",
+  gravityVeil: "\u5f15\u529b\u8584\u96fe.png",
+  cometWake: "\u5f57\u5c3e\u56de\u5149.png",
+  coldLumen: "\u51b7\u5149\u60ac\u505c.png",
+  tidalLens: "\u6f6e\u6c50\u900f\u955c.png",
+  solarThread: "\u65e5\u5195\u7ec6\u7ebf.png",
+  plasmaSnow: "\u7b49\u79bb\u5b50\u96ea.png",
+  neutrinoWhisper: "\u4e2d\u5fae\u5b50\u4f4e\u8bed.png",
+  auroraRift: "\u6781\u5149\u88c2\u9699.png",
+  thermalDrift: "\u70ed\u6f02\u6d41\u5e26.png",
+};
+
+function weatherArtSrc(weatherId = "") {
+  const fileName = weatherArtAssets[weatherId];
+  return fileName ? `${WEATHER_ART_BASE}${encodeURIComponent(fileName)}` : "";
+}
+
+const weatherHiddenPlay = {
+  quietOrbit: "星眠舱信号增强时，缓息走廊可能从内层路线显现。",
+  jumpGlimmer: "短观测后留下日志，观测台的地点星螺会更清楚。",
+  stardustTide: "观测后记录生活，更容易留下清晰的记忆碎片。",
+  darkfield: "缓息走廊更容易出现；外环已有星螺时，也可能遇见静音观测台。",
+  magneticArc: "只接一段短信号可以留下特殊星螺，停留过久会额外耗能。",
+  gravityVeil: "路线放慢时，缓息走廊可能从中庭或星眠舱边缘显现。",
+  cometWake: "傍晚连接稳定且到访过地球窗口时，地球窗口侧栏可能显现。",
+  coldLumen: "缓息走廊更容易出现；符合观测条件时，静音观测台也可能显现。",
+  tidalLens: "知识塔与观测台的细节更清楚，地点星螺更容易收住小句子。",
+  solarThread: "先完成补给或整理，今日状态更容易回到稳定节奏。",
+  plasmaSnow: "外环收光时，缓息走廊或静音观测台更容易从安静路线显现。",
+  neutrinoWhisper: "记录生活时，小句子和小发现更容易被清楚保存。",
+  auroraRift: "短观测或遥望地球会留下更亮的地点星螺，但不适合久留。",
+  thermalDrift: "星眠舱恢复顺利时，缓息走廊可能在内层路线出现。",
+};
 const legacyWeatherMap = {
   calm: "quietOrbit",
   glimmer: "jumpGlimmer",
@@ -621,116 +688,144 @@ const mapLayers = [
 
 const placeEchoMeta = {
   hall: {
-    sticker: "中庭贴纸",
+    sticker: "中庭小贴",
     visit: [
-      "中庭灯带记住了今天的起点。",
-      "中庭把今天的第一圈光收进记录里。",
-      "她在中庭停了一下，像给今天轻轻按下书签。",
-      "星图中庭留下了一个很小的起点亮斑。",
+      "中庭替今天留了一粒很小的早安。",
+      "她在入口停了两秒，像把鞋尖上的光放平。",
+      "星图中庭收好一句没说出口的“慢慢来”。",
+      "今天的第一圈光没有催她，只在地上轻轻绕了一圈。",
+      "中庭灯带亮了一小格，像有人把窗帘拉开一点点。",
+      "她把手放在中庭边栏上，今天就从这点温度开始。",
     ],
     familiar: [
-      "星图中庭更容易接住日常节奏。",
-      "中庭已经知道怎样把她的状态慢慢摆正。",
-      "这里熟悉她上线后的第一段沉默。",
-      "中庭灯带会自动把今天的路线放轻一点。",
+      "中庭已经认得她开场前的那点安静。",
+      "这里会先把节奏摆低，再等她自己靠近。",
+      "中庭知道她不必马上精神很好，也可以慢慢开始。",
+      "灯带没有问她准备好了没有，只把路铺得软一点。",
+      "这里熟悉她发呆的间隙，也熟悉她重新抬头的样子。",
+      "中庭把日常收成一圈浅光，留给她回来的时候看。",
     ],
   },
   sleep: {
-    sticker: "低噪贴纸",
+    sticker: "低噪小贴",
     visit: [
-      "星眠舱把灯降到适合休息的亮度。",
-      "低噪边灯亮了一圈，像替她把疲惫接住。",
-      "星眠舱记下她今天来过，也记下她没有被催促。",
-      "舱壁轻轻发亮，保存了一段短休的温度。",
+      "星眠舱把灯降下来，像替她把肩膀放低。",
+      "低噪边灯亮了一圈，今天的疲惫被好好接住。",
+      "她没有解释为什么累，星眠舱也没有追问。",
+      "舱壁保存了一段短休的温度，像口袋里的热糖。",
+      "被子边缘轻轻鼓起，像一朵不需要证明的云。",
+      "她在这里闭了一会儿眼，世界就小声了一点。",
     ],
     familiar: [
       "星眠舱知道什么时候该把外界声音调低。",
       "它已经熟悉她需要安静时的呼吸频率。",
-      "星眠舱会先降噪，再慢慢询问她还需不需要继续。",
-      "这里懂得把恢复放在安排前面。",
+      "这里会先降噪，再慢慢问她还要不要多待一会儿。",
+      "恢复在这里不用排队，也不用说理由。",
+      "星眠舱把“再休息一下”说得很轻，像怕吵醒她。",
+      "它懂得有些力气不是找回来的，是睡醒后自己回来。",
     ],
   },
   nutrition: {
-    sticker: "温杯贴纸",
+    sticker: "温杯小贴",
     visit: [
       "营养舱留下了一点温热的补给光。",
-      "温杯边缘亮了一下，记录她今天照顾过身体。",
+      "杯沿亮了一下，记录她今天照顾过身体。",
       "补给台把这一小口早餐收成柔和光点。",
-      "营养舱记住了她没有急着开始下一件事。",
+      "她没有急着开始下一件事，先把自己放回身体里。",
+      "一勺温热慢慢落下，像今天给她递来第一把小伞。",
+      "营养舱记住了这顿不隆重但很要紧的早餐。",
     ],
     familiar: [
       "营养舱熟悉了筱七慢慢吃东西的节奏。",
       "它会把补给做得更轻，不把早餐变成任务。",
-      "营养舱知道她更适合先喝一点温热的东西。",
-      "这里已经懂得把身体节奏放在第一位。",
+      "这里知道她更适合先喝一点温热的东西。",
+      "身体的小灯亮起来时，今天就不算空着。",
+      "营养舱会把“照顾自己”切成刚好一口。",
+      "它懂得有些勇气，是从一杯热饮底部升上来的。",
     ],
   },
   garden: {
-    sticker: "花径贴纸",
+    sticker: "花径小贴",
     visit: [
       "情绪花园记住了一圈很短的步伐。",
-      "花园灯带在她走过后留下了一条暗光细线。",
-      "叶影保存了她停下来的几秒钟。",
-      "花园把今天的心情电波收得更柔和了一点。",
+      "一片叶影落在她袖口，像提醒她散步也算完成。",
+      "花园收好她停下来看花的那一秒。",
+      "她没有急着把心情说清楚，只让风先经过。",
+      "花径边的小灯亮了一下，像有谁轻轻点头。",
+      "她绕过一朵花，今天就多了一条不必解释的小路。",
     ],
     familiar: [
       "花园会把路线放慢一点，等她走完。",
-      "这里已经知道她不需要走很远，只要能慢下来。",
+      "这里知道她不需要走很远，只要能慢下来。",
       "花园熟悉她安静时的步速，会自动缩短路线。",
       "它会替她留一段没有目标的散步时间。",
+      "这里不会要求心情立刻开花，只先给它一点空气。",
+      "花园知道小小绕一圈，也是在认真生活。",
     ],
   },
   knowledge: {
-    sticker: "资料页贴纸",
+    sticker: "页角小贴",
     visit: [
       "知识塔只亮起一面轻资料屏。",
       "资料页翻开一角，记录她今天读过一点点。",
       "知识塔保存了一枚很薄的地球样本。",
       "它没有把整面资料墙打开，只留下今日关键词。",
+      "她读到一个词时停住，像在口袋里摸到一颗纽扣。",
+      "一行资料被折到页角，等她以后再慢慢认出来。",
     ],
     familiar: [
       "知识塔学会了只递给她一点点资料。",
       "它熟悉她读到刚好时停下来的方式。",
       "知识塔会把好奇心切成轻页，不让信息漫出来。",
       "这里懂得把学习做成短暂停留。",
+      "它不急着把答案推近，只把问题擦亮一点。",
+      "知识塔知道，好奇有时像种子，放着也会慢慢发芽。",
     ],
   },
   observatory: {
-    sticker: "微光贴纸",
+    sticker: "微光小贴",
     visit: [
       "观测台把短暂信号收进边缘光里。",
       "观测窗亮了一瞬，像远处轻轻回了一句。",
       "外环玻璃保存了一段很淡的微光。",
-      "观测台记住她没有久留，只看见就回来。",
+      "她没有久留，只看见一点亮就回来了。",
+      "一条信号从很远处经过，像有人在夜里开了半扇窗。",
+      "观测台替她记住：看见微光，也算和远方打过招呼。",
     ],
     familiar: [
       "观测台知道她更适合短观测。",
       "它会把窗口开得更窄，让远方不要涌进来。",
       "观测台熟悉她只接一段信号的节奏。",
       "这里会提醒她：看到微光就已经够了。",
+      "它懂得远方很大，所以只递来一小片。",
+      "观测台把未知放轻，让她可以看一眼就回来。",
     ],
   },
   city: {
-    sticker: "窗口贴纸",
+    sticker: "窗口小贴",
     visit: [
       "地球窗口保存了一小段远处光影。",
       "窗口边框亮了一下，记录一段普通街景。",
       "地球窗口留下了路灯、云层和一小块人间颜色。",
       "近地影像被折成很薄的一页，放进今日见闻。",
+      "她看见一扇小窗亮着，忽然觉得远处也有人在好好吃饭。",
+      "城市没有讲大道理，只把一盏晚灯递给她看。",
     ],
     familiar: [
       "地球窗口会自己把影像开得短一点。",
       "它熟悉她看一眼就回来的方式。",
       "地球窗口会先过滤掉太满的消息，只留普通生活。",
       "这里知道远方很亮，所以更要轻轻打开。",
+      "它把城市缩成一枚小小贴纸，不让喧闹跑出来。",
+      "地球窗口懂得，普通日子也会在夜里发一点光。",
     ],
   },
 };
-
 const mapSidePaths = [
   {
     id: "dim-corridor",
     name: "缓息走廊",
+    tone: "breath",
     placeId: "sleep",
     anchorIds: ["hall", "sleep"],
     x: 26,
@@ -738,16 +833,19 @@ const mapSidePaths = [
     label: "缓息",
     sticker: "缓息走廊",
     quote: [
-      "灯不需要全部亮着。",
-      "暗一点，也能找到路。",
-      "今天先把远处放远。",
-      "有些光，收起来才看得清。",
+      "灯小一点，心也能看见路。",
+      "今天的安静可以先走在前面。",
+      "远处先放远，脚边先亮着。",
+      "不用把自己点得很亮。",
+      "慢下来时，影子也会变温柔。",
+      "有些路只通向一口轻轻的气。",
     ],
     text: [
-      "走廊只留下贴近地面的灯。筱七没有说话，只是放慢了一点脚步。",
-      "侧廊的高处灯带暂时熄下，只剩脚边一线微光。",
-      "她从中庭旁边的小走廊经过，声音被软软地吸进墙面。",
-      "这条路不通向新的任务，只通向一个可以慢下来的角落。",
+      "走廊只开了脚边的灯，筱七把步子放慢，像怕惊动一粒灰尘。",
+      "侧廊低低亮着，她从那里经过，没带走什么，只带走一点轻。",
+      "墙面把声音收得很软，像把一句晚安放进口袋。",
+      "这条路不通向新的任务，只通向一个可以把肩膀放下来的角落。",
+      "她在走廊尽头停住，发现今天不必把所有灯都打开。",
     ],
   },
   {
@@ -764,12 +862,15 @@ const mapSidePaths = [
       "普通街景也会发光。",
       "不用靠近，也能看见生活。",
       "世界很远，但今天只要一小格。",
+      "一盏晚灯，也能替远方说你好。",
+      "人间有时只是窗边的一点热气。",
     ],
     text: [
       "地球窗口没有完全打开，只在侧栏露出一段普通街景。",
       "窗口右侧亮出一条窄窄的街景栏，像偷偷折起的一页地球。",
       "她没有打开完整影像，只看见路灯、雨棚和慢慢移动的人影。",
       "侧栏把远处城市缩成安静小样本，不让消息涌进来。",
+      "一个小店的灯亮着，像有人把今天认真放在桌上。",
     ],
   },
   {
@@ -786,16 +887,18 @@ const mapSidePaths = [
       "远方安静时，也算回应。",
       "今天先听见空白。",
       "不亮的信号也在场。",
+      "安静不是空的，它只是坐得很远。",
+      "有些答案会迟到，但风已经先到了。",
     ],
     text: [
       "观测台把提示音关掉，只留下很淡的一圈信号边缘。",
       "外环没有新消息，玻璃边缘却亮着一层很轻的蓝光。",
       "她把观测台调成静音，只让远处的空白慢慢经过。",
       "这一次观测没有结果提示，只有一段刚好够安静的停留。",
+      "她没有追着信号跑，只把手放在窗边，等夜色自己说完。",
     ],
   },
 ];
-
 const actions = {
   meal: {
     label: "补充早餐",
@@ -1067,7 +1170,7 @@ const actions = {
       ],
       lighter: [
         "她只记一句话，不写长篇。",
-        "筱七把记录缩成短句，不做总结，也不解释太多。",
+        "筱七把记录缩成小句子，不做总结，也不解释太多。",
         "她只留下一个能接上的线索，让今天不被写得太重。",
         "日志只开一小页。她写完一句，就把笔放下。",
       ],
@@ -1474,7 +1577,7 @@ const defaultSave = () => ({
       visited: true,
       familiar: false,
       glow: true,
-      phrase: "中庭灯带记住了今天的起点。",
+      phrase: "中庭替今天留了一粒很小的早安。",
       sticker: "",
       sidePathId: "",
       updatedAt: Date.now(),
@@ -1512,6 +1615,7 @@ const defaultSave = () => ({
   },
   done: {},
   history: [],
+  loginDays: [],
   logs: [
     {
       title: "第一次亮起星居",
@@ -1534,13 +1638,20 @@ let toastTimer = null;
 let logPanelMode = "today";
 let selectedMapPlaceId = save.location;
 let pendingMapTravelPlaceId = null;
+let mapReturnActionId = "";
 let nightDialogTrigger = null;
+let weatherStationTrigger = null;
+let stayArchiveTrigger = null;
+let voiceBoxTrigger = null;
+let stayCalendarMonth = save.sessionKey.slice(0, 7);
+let stayCalendarSelectedKey = save.sessionKey;
 let scheduleFocusTimer = null;
 let audioCache = {};
 let bgmCache = {};
 let lastGameSfxAt = 0;
 let bgmUnlocked = false;
 let currentBgmKey = "";
+let activeBgmOverrideKey = "";
 
 function audioPath(file = "") {
   return `${AUDIO_BASE_PATH}${file}`;
@@ -1593,7 +1704,7 @@ function playToastSfx(key = "softPrompt") {
 }
 
 function playClickSfxFromEvent(event) {
-  const target = event.target.closest("button, [data-tab], [data-map-select], [data-log-mode]");
+  const target = event.target.closest("button, [data-tab], [data-map-select], [data-log-mode], [data-wish-flip]");
   if (!target || target.disabled || target.getAttribute("aria-disabled") === "true") return;
   if (target.closest("[data-map-dialog-close], [data-night-close]")) return;
   if (target.closest("[data-side-path]")) return;
@@ -1618,6 +1729,7 @@ function getBgmAudio(key) {
 }
 
 function resolveBgmKey() {
+  if (activeBgmOverrideKey && bgmSettings[activeBgmOverrideKey]) return activeBgmOverrideKey;
   const placeBgmKey =
     {
       city: "earthWindow",
@@ -1640,12 +1752,32 @@ function playBgmAudio(audio) {
   }
 }
 
+function applyBgmStartOffset(audio, key, options = {}) {
+  const setting = bgmSettings[key];
+  const startAt = Number(setting?.startAt) || 0;
+  if (!audio || startAt <= 0) return;
+  const shouldSeek = options.force || !Number.isFinite(audio.currentTime) || audio.currentTime < 0.35;
+  if (!shouldSeek) return;
+  const seek = () => {
+    try {
+      if (Number.isFinite(audio.duration) && audio.duration <= startAt + 0.5) return;
+      audio.currentTime = startAt;
+    } catch (error) {}
+  };
+  seek();
+  if (audio.currentTime < startAt - 0.25) {
+    audio.addEventListener("loadedmetadata", seek, { once: true });
+  }
+}
 function syncBgm() {
   if (!bgmUnlocked) return;
   const nextKey = resolveBgmKey();
   if (nextKey === currentBgmKey) {
     const active = getBgmAudio(nextKey);
-    if (active?.paused) playBgmAudio(active);
+    if (active?.paused) {
+      applyBgmStartOffset(active, nextKey);
+      playBgmAudio(active);
+    }
     return;
   }
 
@@ -1655,7 +1787,9 @@ function syncBgm() {
 
   const next = getBgmAudio(nextKey);
   if (!next) return;
-  next.volume = bgmSettings[nextKey]?.volume ?? 0.14;
+  const setting = bgmSettings[nextKey] || {};
+  next.volume = setting.volume ?? 0.14;
+  applyBgmStartOffset(next, nextKey, { force: Boolean(setting.restartOnEnter) });
   playBgmAudio(next);
 }
 
@@ -1703,7 +1837,11 @@ function cycleDistance(fromKey, toKey) {
 function loadSave() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultSave();
+    if (!raw) {
+      const initial = defaultSave();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(initial));
+      return initial;
+    }
     const parsed = JSON.parse(raw);
     return migrateSave(parsed);
   } catch {
@@ -1764,6 +1902,7 @@ function migrateSave(parsed) {
     },
     done: parsed.done || {},
     history: Array.isArray(parsed.history) ? parsed.history : [],
+    loginDays: Array.isArray(parsed.loginDays) ? parsed.loginDays : [],
     logs: parsed.logs?.length ? parsed.logs : parsed.memories?.length ? legacyLogs(parsed.memories) : base.logs,
     feed: parsed.feed?.length ? parsed.feed : base.feed,
   });
@@ -1785,6 +1924,7 @@ function sanitizeSave(data) {
     ...data,
     placeEchoes: sanitizePlaceEchoes(data.placeEchoes),
     dailyMap: sanitizeDailyMap(data.dailyMap, data.sessionKey),
+    loginDays: sanitizeLoginDays(data.loginDays, data.history),
     logs: (data.logs || []).map((item) => ({
       ...item,
       title: sanitizeCopy(item.title),
@@ -1816,6 +1956,10 @@ function sanitizePlaceEchoes(items = {}) {
       sticker: sanitizeCopy(item.sticker || ""),
       sidePathId: sanitizeCopy(item.sidePathId || ""),
       updatedAt: Math.max(0, Number(item.updatedAt || 0)),
+      weather: normalizeWeatherId(item.weather || item.weatherId || ""),
+      weatherLabel: sanitizeCopy(item.weatherLabel || ""),
+      phase: sanitizeCopy(item.phase || ""),
+      earthDay: Math.max(0, Number(item.earthDay || 0)),
     };
   });
   return result;
@@ -1827,6 +1971,64 @@ function sanitizeDailyMap(item = {}, sessionKey = currentCycleKey()) {
     sidePathId: sanitizeCopy(item.sidePathId || ""),
     sidePathUsed: Boolean(item.sidePathUsed),
   };
+}
+
+function sanitizeLoginDays(items = [], history = []) {
+  const records = new Map();
+  const addRecord = (item = {}) => {
+    const historyDate = String(item.time || "").match(/\d{4}-\d{2}-\d{2}/)?.[0] || "";
+    const sessionKey = String(item.sessionKey || item.date || historyDate);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(sessionKey)) return;
+    const earthDayFromTitle = Number(String(item.title || "").match(/第(\d+)天/)?.[1] || 0);
+    const earthDay = Math.max(1, Number(item.earthDay || earthDayFromTitle || 1));
+    const weather = normalizeWeatherId(item.weather || item.weatherId || "");
+    const seenAt = Math.max(0, Number(item.firstSeenAt || item.seenAt || 0));
+    const previous = records.get(sessionKey);
+    records.set(sessionKey, {
+      sessionKey,
+      earthDay: Math.max(previous?.earthDay || 1, earthDay),
+      weather: weather || previous?.weather || "",
+      firstSeenAt: previous?.firstSeenAt || seenAt,
+    });
+  };
+
+  (Array.isArray(items) ? items : []).forEach(addRecord);
+  (Array.isArray(history) ? history : []).forEach(addRecord);
+  return [...records.values()]
+    .sort((a, b) => a.sessionKey.localeCompare(b.sessionKey))
+    .slice(-400);
+}
+
+function rememberLoginDay(record = {}) {
+  if (!save) return false;
+  const sessionKey = String(record.sessionKey || save.sessionKey || currentCycleKey());
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(sessionKey)) return false;
+  const earthDay = Math.max(1, Number(record.earthDay || save.earthDays || save.day || 1));
+  const weather = normalizeWeatherId(record.weather || save.weather) || "";
+  const firstSeenAt = Math.max(0, Number(record.firstSeenAt || Date.now()));
+  if (!Array.isArray(save.loginDays)) save.loginDays = [];
+  const existing = save.loginDays.find((item) => item.sessionKey === sessionKey);
+  if (existing) {
+    let changed = false;
+    if (!existing.weather && weather) {
+      existing.weather = weather;
+      changed = true;
+    }
+    if (!existing.earthDay && earthDay) {
+      existing.earthDay = earthDay;
+      changed = true;
+    }
+    return changed;
+  }
+  save.loginDays.push({ sessionKey, earthDay, weather, firstSeenAt });
+  save.loginDays = sanitizeLoginDays(save.loginDays).slice(-400);
+  return true;
+}
+
+function recordLoginDay(options = {}) {
+  const changed = rememberLoginDay();
+  if (changed && options.persist !== false) persist();
+  return changed;
 }
 
 function sanitizeCopy(text = "") {
@@ -1851,6 +2053,17 @@ function sanitizeCopy(text = "") {
     ["共航", "日常"],
     ["低扰", "安静"],
     ["低压", "放松"],
+    ["星桥\u7559\u58f0匣", "星螺"],
+    ["\u7559\u58f0匣", "星螺"],
+    ["\u7559\u58f0", "星螺"],
+    ["中庭灯带记住了今天的起点。", "中庭替今天留了一粒很小的早安。"],
+    ["中庭把今天的第一圈光收进记录里。", "星图中庭收好一句没说出口的“慢慢来”。"],
+    ["星图中庭留下了一个很小的起点亮斑。", "今天的第一圈光没有催她，只在地上轻轻绕了一圈。"],
+    ["叶影保存了她停下来的几秒钟。", "花园收好她停下来看花的那一秒。"],
+    ["花园灯带在她走过后留下了一条暗光细线。", "一片叶影落在她袖口，像提醒她散步也算完成。"],
+    ["花园把今天的心情电波收得更柔和了一点。", "她没有急着把心情说清楚，只让风先经过。"],
+    ["地球窗口保存了一小段远处光影。", "地球窗口保存了一小段远处光影。"],
+    ["她从中庭旁边的小走廊经过，声音被软软地吸进墙面。", "墙面把声音收得很软，像把一句晚安放进口袋。"],
   ];
   return replacements.reduce((value, [from, to]) => value.replaceAll(from, to), String(text));
 }
@@ -2002,6 +2215,9 @@ function createHistorySummary(previousKey, elapsedDays) {
     text: `${mainText}${extra}`,
     time: `${previousKey} 03:00`,
     count: logs.length,
+    sessionKey: previousKey,
+    earthDay: Math.max(1, Number(save.earthDays || save.day || 1)),
+    weather: normalizeWeatherId(save.weather),
   };
 }
 
@@ -2012,6 +2228,12 @@ function applyDailyResetIfNeeded() {
   if (save.sessionKey === currentKey) return false;
 
   const elapsedDays = cycleDistance(save.sessionKey, currentKey);
+  rememberLoginDay({
+    sessionKey: save.sessionKey,
+    earthDay: save.earthDays || save.day || 1,
+    weather: save.weather,
+    firstSeenAt: save.lastTick || now,
+  });
   const summary = createHistorySummary(save.sessionKey, elapsedDays);
   save.history = [summary, ...(save.history || [])].slice(0, 21);
   save.earthDays = Math.max(1, Number(save.earthDays || save.day || 1)) + elapsedDays;
@@ -2020,8 +2242,15 @@ function applyDailyResetIfNeeded() {
   save.lastResetAt = now;
   save.location = "hall";
   selectedMapPlaceId = save.location;
+  mapReturnActionId = "";
   save.form = "standard";
   save.weather = pickWeather(save.earthDays, save.weather);
+  rememberLoginDay({
+    sessionKey: currentKey,
+    earthDay: save.earthDays,
+    weather: save.weather,
+    firstSeenAt: now,
+  });
   save.stableDays = Math.max(1, Number(save.stableDays || 1)) + 1;
   save.status = dailyStatusBase();
   save.hidden = dailyHiddenBase();
@@ -2086,7 +2315,7 @@ function placeEcho(placeId = save.location) {
 
 function placeEchoStage(placeId = save.location) {
   const echo = placeEcho(placeId);
-  if (echo?.sidePathId && echo.phrase) return { key: "voice", label: "留声" };
+  if (echo?.sidePathId && echo.phrase) return { key: "voice", label: "星螺" };
   if (echo?.familiar) return { key: "familiar", label: "熟悉" };
   if (echo?.visited) return { key: "visited", label: "来过" };
   return { key: "none", label: "未到" };
@@ -2105,6 +2334,10 @@ function recordPlaceEcho(placeId = save.location, options = {}) {
     sticker: current.sticker || "",
     sidePathId: current.sidePathId || "",
     updatedAt: Math.max(0, Number(current.updatedAt || 0)),
+    weather: normalizeWeatherId(current.weather || current.weatherId || ""),
+    weatherLabel: current.weatherLabel || "",
+    phase: current.phase || "",
+    earthDay: Math.max(0, Number(current.earthDay || 0)),
   };
   let changed = false;
 
@@ -2134,9 +2367,241 @@ function recordPlaceEcho(placeId = save.location, options = {}) {
     changed = true;
   }
 
-  if (changed) next.updatedAt = Date.now();
+  if (changed) {
+    const weather = getWeather();
+    next.updatedAt = Date.now();
+    next.weather = weather.id;
+    next.weatherLabel = weather.label;
+    next.phase = timeLabel();
+    next.earthDay = Math.max(1, Number(save.earthDays || save.day || 1));
+  }
   save.placeEchoes[placeId] = next;
   return changed;
+}
+
+function voiceBoxRecordType(record = {}) {
+  const echo = record.echo || {};
+  if (echo.sidePathId) return "侧径星螺";
+  if (record.stage?.key === "familiar") return "熟路星螺";
+  return "初见星螺";
+}
+
+function voiceBoxRecordReaction(record = {}) {
+  const placeId = record.place?.id || "";
+  const sidePathId = record.echo?.sidePathId || "";
+  if (sidePathId === "dim-corridor") return "她把这粒小光旋进最安静的一圈纹路里。";
+  if (sidePathId === "earth-window-rail") return "她只看了一眼，就把远处的灯收成小小一枚。";
+  if (sidePathId === "silent-observatory") return "她没有追问，只让空白在星螺里慢慢发亮。";
+  if (placeId === "garden") return "这是一小段没有目的的路，刚好够心情透气。";
+  if (placeId === "city") return "远处的生活被折得很小，却还是暖的。";
+  if (placeId === "sleep") return "低噪把这一刻垫软了，像一只安静的枕头。";
+  if (placeId === "nutrition") return "温热从杯沿落下来，替今天补上一点力气。";
+  if (placeId === "observatory") return "她只接住一小段信号，没有把远方带得太近。";
+  if (placeId === "knowledge") return "这句话像页角的小折痕，等以后再被看见。";
+  return "她把这一刻旋进星螺里，留给稍后的自己。";
+}
+
+function voiceBoxRecords() {
+  ensureMapMemory();
+  return Object.entries(save.placeEchoes || {})
+    .map(([placeId, echo]) => {
+      const place = getPlace(placeId);
+      const stage = placeEchoStage(placeId);
+      const phrase =
+        echo?.phrase ||
+        copyOption(placeEchoMeta[placeId]?.visit, "", `${save.sessionKey}-${placeId}-voice-fallback`);
+      return {
+        place,
+        echo,
+        stage,
+        phrase,
+        sticker: echo?.sticker || placeEchoMeta[placeId]?.sticker || "",
+        weatherLabel: echo?.weatherLabel || (echo?.weather ? weatherMeta[echo.weather]?.label : "") || getWeather().label,
+        phase: echo?.phase || "星居某刻",
+        earthDay: Math.max(1, Number(echo?.earthDay || save.earthDays || save.day || 1)),
+        updatedAt: Math.max(0, Number(echo?.updatedAt || 0)),
+        isNew: Boolean(echo?.glow),
+      };
+    })
+    .filter((record) => record.echo?.visited && record.phrase)
+    .sort((a, b) => b.updatedAt - a.updatedAt);
+}
+
+function voiceBoxNewCount() {
+  return voiceBoxRecords().filter((record) => record.isNew).length;
+}
+
+function renderVoiceBoxTrigger() {
+  const trigger = document.getElementById("voiceBoxTrigger");
+  if (!trigger) return;
+  const records = voiceBoxRecords();
+  const fresh = records.filter((record) => record.isNew).length;
+  const latest = records[0];
+  trigger.classList.toggle("has-new", fresh > 0);
+  trigger.classList.toggle("is-empty", records.length === 0);
+  trigger.setAttribute(
+    "aria-label",
+    fresh
+      ? `打开星螺，有${fresh}粒新小光`
+      : records.length
+        ? `打开星螺，已收好${records.length}粒小光`
+        : "打开星螺",
+  );
+  trigger.title = fresh ? "星螺里有新的小光" : "打开星螺";
+  const count = document.getElementById("voiceBoxCount");
+  if (count) count.textContent = records.length ? String(records.length) : "0";
+  const preview = document.getElementById("voiceBoxPreview");
+  if (preview) preview.textContent = latest ? latest.place.name.replace("星图", "") : "等第一粒光";
+}
+
+function markVoiceBoxSeen() {
+  let changed = false;
+  Object.values(save.placeEchoes || {}).forEach((echo) => {
+    if (echo?.glow) {
+      echo.glow = false;
+      changed = true;
+    }
+  });
+  if (changed) persist();
+}
+
+function voiceBoxSourceLine(record = {}) {
+  return `${record.place?.name || "星居"} · ${record.weatherLabel || "星桥天气"} · 第${record.earthDay || 1}天 · ${record.phase || "星居某刻"}`;
+}
+
+function voiceBoxRecordHtml(record, index = 0) {
+  const type = voiceBoxRecordType(record);
+  const reaction = voiceBoxRecordReaction(record);
+  return `
+    <article class="voice-record ${record.isNew ? "is-new" : ""}" data-voice-record-card="${record.place.id}" tabindex="-1">
+      <span class="voice-record-dot" aria-hidden="true"></span>
+      <div class="voice-record-copy">
+        <div class="voice-record-top"><span>${escapeHtml(type)}</span><em>${String(index + 1).padStart(2, "0")}</em></div>
+        <h2>${escapeHtml(record.phrase)}</h2>
+        <p>${escapeHtml(reaction)}</p>
+        <small>${escapeHtml(voiceBoxSourceLine(record))}</small>
+        ${record.sticker ? `<strong>${escapeHtml(record.sticker)}</strong>` : ""}
+      </div>
+      <button type="button" data-voice-place="${record.place.id}" aria-label="在地图靠近${escapeHtml(record.place.name)}">靠近地点</button>
+    </article>
+  `;
+}
+
+function renderVoiceMemoryAnchor() {
+  const panel = document.getElementById("voiceMemoryAnchor");
+  if (!panel) return;
+  const records = voiceBoxRecords();
+  const fresh = records.filter((record) => record.isNew).length;
+  panel.classList.toggle("is-empty", records.length === 0);
+  panel.innerHTML = `
+    <header>
+      <div>
+        <span>星螺</span>
+        <strong>${records.length ? `${records.length}粒小光` : "等第一粒小光"}</strong>
+      </div>
+      <button type="button" data-voice-box-open>${fresh ? "听新小光" : "打开星螺"}</button>
+    </header>
+    <div class="voice-memory-ribbon" aria-label="星螺时间带">
+      ${
+        records.length
+          ? records
+              .slice(0, 4)
+              .map(
+                (record) => `
+                  <button type="button" class="${record.isNew ? "is-new" : ""}" data-voice-box-open data-voice-focus="${record.place.id}">
+                    <i aria-hidden="true"></i>
+                    <span>${escapeHtml(record.place.name.replace("星图", ""))}</span>
+                    <small>${escapeHtml(record.phrase)}</small>
+                  </button>
+                `,
+              )
+              .join("")
+          : `<p>完成一次星卡、靠近一个地点，或发现隐藏侧径后，这里会多出一粒小光。</p>`
+      }
+    </div>
+  `;
+}
+
+function renderVoiceBox(options = {}) {
+  const dialog = document.getElementById("voiceBoxDialog");
+  if (!dialog) return;
+  const records = voiceBoxRecords();
+  const fresh = records.filter((record) => record.isNew).length;
+  const latest = records[0];
+  dialog.innerHTML = `
+    <div class="voice-box-shell" role="dialog" aria-modal="true" aria-labelledby="voiceBoxTitle">
+      <header class="voice-box-head">
+        <button type="button" data-voice-box-close aria-label="合上星螺" title="合上星螺"><span aria-hidden="true">×</span></button>
+        <div>
+          <span>STARBRIDGE CONCH</span>
+          <h1 id="voiceBoxTitle">星螺</h1>
+        </div>
+        <strong>${records.length ? `${records.length}` : "0"}</strong>
+      </header>
+      <div class="voice-box-scroll">
+        <section class="voice-box-intro ${fresh ? "has-new" : ""}">
+          <div class="voice-box-orb" aria-hidden="true"><i></i><b></b><em></em></div>
+          <div>
+            <span>${fresh ? `新小光 ${fresh}` : "安静旋着"}</span>
+            <h2>${latest ? escapeHtml(latest.phrase) : "第一粒小光还没抵达"}</h2>
+            <p>${latest ? escapeHtml(voiceBoxRecordReaction(latest)) : "星螺会收起那些不必写成长日志的小事：一盏灯、一口热饮、一次短短的停留。"}</p>
+          </div>
+        </section>
+        <section class="voice-records" aria-label="星螺里收好的片刻">
+          ${records.length ? records.map(voiceBoxRecordHtml).join("") : `<article class="voice-record is-empty"><span class="voice-record-dot" aria-hidden="true"></span><div class="voice-record-copy"><div class="voice-record-top"><span>空螺</span><em>00</em></div><h2>第一粒小光还在路上。</h2><p>今天可以先去星卡接一件轻日常，或到地图上靠近一个地点。</p><small>星居 · 等待中</small></div></article>`}
+        </section>
+      </div>
+    </div>
+  `;
+  if (options.focusPlaceId) {
+    requestAnimationFrame(() => focusVoiceBoxRecord(options.focusPlaceId));
+  }
+}
+function focusVoiceBoxRecord(placeId = "") {
+  const dialog = document.getElementById("voiceBoxDialog");
+  const target = [...(dialog?.querySelectorAll("[data-voice-record-card]") || [])].find((item) => item.dataset.voiceRecordCard === placeId);
+  if (!target) return;
+  const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.classList.add("is-focused");
+  target.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth", block: "center" });
+  target.focus({ preventScroll: true });
+  setTimeout(() => target.classList.remove("is-focused"), prefersReducedMotion ? 900 : 1800);
+}
+
+function openVoiceBox(trigger = document.activeElement, options = {}) {
+  const dialog = document.getElementById("voiceBoxDialog");
+  if (!dialog) return;
+  voiceBoxTrigger = trigger instanceof HTMLElement ? trigger : null;
+  renderVoiceBox(options);
+  setSceneHudExpanded(false);
+  dialog.classList.remove("hidden");
+  dialog.setAttribute("aria-hidden", "false");
+  document.body.classList.add("voice-box-open");
+  markVoiceBoxSeen();
+  renderVoiceBoxTrigger();
+  renderVoiceMemoryAnchor();
+  const records = voiceBoxRecords();
+  setSpeech(records.length ? "星螺打开了。筱七把今天的小光放得很轻。" : "星螺还空着。等一件真实发生的小事慢慢落进来。每一粒小光都不用急着出现。");
+  requestAnimationFrame(() => dialog.querySelector("[data-voice-box-close]")?.focus());
+}
+
+function closeVoiceBox(options = {}) {
+  const dialog = document.getElementById("voiceBoxDialog");
+  if (!dialog || dialog.classList.contains("hidden")) return;
+  if (options.sound) playGameSfx("dialogClose");
+  dialog.classList.add("hidden");
+  dialog.setAttribute("aria-hidden", "true");
+  dialog.innerHTML = "";
+  document.body.classList.remove("voice-box-open");
+  const trigger = voiceBoxTrigger;
+  voiceBoxTrigger = null;
+  if (trigger?.isConnected) requestAnimationFrame(() => trigger.focus());
+}
+
+function goToVoicePlace(placeId = "") {
+  closeVoiceBox({ sound: false });
+  switchTab("map");
+  requestAnimationFrame(() => viewPlaceEcho(placeId));
 }
 
 function currentHour() {
@@ -2240,6 +2705,7 @@ function mapRouteButtonText(readiness) {
 }
 
 function mapStatusSummaryHtml(intentPlaceId = todayIntentPlaceId()) {
+  const intentState = placeMapState(intentPlaceId);
   const counts = starMapNodes.reduce(
     (result, node) => {
       const state = placeMapState(node.id).key;
@@ -2259,7 +2725,7 @@ function mapStatusSummaryHtml(intentPlaceId = todayIntentPlaceId()) {
   return `
     <div class="map-status-ribbon" aria-label="今日地图信号摘要">
       <span><em>当前</em>${current}</span>
-      <span class="bright"><em>今日信号增强</em>${intent}</span>
+      <span class="${intentState.key}"><em>今日建议</em>${intent} · ${intentState.label}</span>
       ${items
         .map(([key, label, count]) => `<span class="${key}"><em>${label}</em>${count}处</span>`)
         .join("")}
@@ -2303,7 +2769,7 @@ function routeDialogCopy(place, readiness, alternativeId = "") {
     [
       `${place.name}${readyLabel}，${readyGuide}`,
       `这段路线已经对齐，可以慢慢点亮，不需要赶。`,
-      `${place.name}接得住今天的节奏，过去后会留下一次地点回声。`,
+      `${place.name}接得住今天的节奏，过去后会留下一粒地点小光。`,
       `星居已经把信号校准好，筱七可以按自己的步速过去。`,
     ],
     `${place.name}${readyLabel}，${readyGuide}`,
@@ -2362,8 +2828,10 @@ function mapTravelLine(place, readiness) {
 
 function echoTagHtml(placeId = save.location) {
   const stage = placeEchoStage(placeId);
+  const echo = placeEcho(placeId);
+  const sidePathClass = echo?.sidePathId ? ` side-path-${echo.sidePathId}` : "";
   if (stage.key === "none") return `<span class="tag echo-tag none">未到</span>`;
-  return `<span class="tag echo-tag ${stage.key}">回声：${stage.label}</span>`;
+  return `<span class="tag echo-tag ${stage.key}${sidePathClass}">星螺：${stage.label}</span>`;
 }
 
 function echoDetailHtml(placeId = save.location) {
@@ -2374,8 +2842,9 @@ function echoDetailHtml(placeId = save.location) {
     echo.phrase ||
     copyOption(placeEchoMeta[placeId]?.visit, "", `${save.sessionKey}-${placeId}-echo-visit`);
   const sticker = echo.sticker || (stage.key === "familiar" ? placeEchoMeta[placeId]?.sticker : "");
+  const sidePathClass = echo.sidePathId ? ` side-path-${echo.sidePathId}` : "";
   return `
-    <div class="map-echo-strip ${stage.key}">
+    <div class="map-echo-strip ${stage.key}${sidePathClass}">
       <span>${stage.label}</span>
       <p>${escapeHtml(phrase)}</p>
       ${sticker ? `<strong>${escapeHtml(sticker)}</strong>` : ""}
@@ -2388,7 +2857,7 @@ function triggerMapSidePath(sidePathId = "") {
   const sidePath = mapSidePaths.find((item) => item.id === sidePathId);
   if (!sidePath) return;
   if (save.dailyMap.sidePathUsed) {
-    showToast("今天已经留下一个地点回声。");
+    showToast("今天已经收好一粒地点小光。");
     return;
   }
   const place = getPlace(sidePath.placeId);
@@ -2413,15 +2882,152 @@ function triggerMapSidePath(sidePathId = "") {
   });
   addLog(`${sidePathText}「${sidePathQuote}」`, sidePath.name);
   if (currentTab === "memory") logPanelMode = "today";
-  const line = `${sidePath.name}亮了一下。${sidePathText} 她把这句留在${place.name}旁边：${sidePathQuote}`;
+  const line = `${sidePath.name}亮了一下。${sidePathText} 她把这粒小光旋进${place.name}旁边的星螺：${sidePathQuote}`;
   setSpeech(line);
   addFeed(line);
-  showToast("地点回声已留下。", { sound: "phraseCollect" });
+  showToast("有一粒小光落进星螺。", { sound: "phraseCollect" });
   persistAndRender();
 }
 
 function recoveryActionIds() {
   return ["rest", "meal", "garden", "tidy", "memory"];
+}
+
+const recoveryNeedRules = [
+  {
+    key: "energy",
+    statusKey: "energy",
+    active: () => save.status.energy < 38,
+    summary: "补能",
+    focus: "先补能量",
+    hint: "生命能量偏低。",
+    wish: "想先把生命能量接回来",
+    reason: "筱七现在需要一个明确的恢复入口。先星眠、补给或短休一下，再看其他安排。",
+    actions: ["rest", "meal"],
+  },
+  {
+    key: "life",
+    statusKey: "life",
+    active: () => save.status.life < 38,
+    summary: "整理",
+    focus: "照顾星居",
+    hint: "星居舒适度偏低。",
+    wish: "想先把星居照顾舒服一点",
+    reason: "房间和身体节奏还没接稳，先整理一小处、吃点东西或留下一句记录。",
+    actions: ["tidy", "meal", "memory"],
+  },
+  {
+    key: "mood",
+    statusKey: "mood",
+    active: () => save.status.mood < 38 || save.hidden.pressure > 68,
+    summary: "放松",
+    focus: "放慢一点",
+    hint: "心情电波需要降噪。",
+    wish: "想把今天的小光收轻一点",
+    reason: "筱七现在更需要低噪和留白。散步、星眠或短记录都比继续追新内容更合适。",
+    actions: ["garden", "rest", "memory"],
+  },
+  {
+    key: "connection",
+    statusKey: "connection",
+    active: () => save.status.connection < 34,
+    summary: "校准",
+    focus: "接稳信号",
+    hint: "星际连接偏弱。",
+    wish: "想先把星际连接接稳一点",
+    reason: "连接太弱时不适合开很远的窗口。先短观测、整理或记录一小段，让信号慢慢回到可用。",
+    actions: ["observe", "memory", "tidy", "rest"],
+  },
+];
+
+const repeatableRecoveryActionIds = ["rest", "meal", "garden", "tidy", "memory", "observe"];
+
+function activeRecoveryNeeds() {
+  if (save.done?.nightReview) return [];
+  return recoveryNeedRules.filter((need) => need.active());
+}
+
+function actionSupportsRecoveryNeed(actionId, need) {
+  const action = actions[actionId];
+  if (!action || !need) return false;
+  const impact = action.impact || {};
+  const hidden = action.hidden || {};
+  if (need.statusKey && Number(impact[need.statusKey] || 0) > 0) return true;
+  if (need.key === "mood" && Number(hidden.pressure || 0) < 0) return true;
+  return false;
+}
+
+function recoveryNeedForAction(actionId) {
+  return activeRecoveryNeeds().find(
+    (need) => need.actions.includes(actionId) && actionSupportsRecoveryNeed(actionId, need),
+  );
+}
+
+function isActiveRecoveryAction(actionId) {
+  return Boolean(recoveryNeedForAction(actionId));
+}
+
+function canRepeatRecoveryAction(actionId) {
+  return (
+    Boolean(save.done?.[actionId]) &&
+    repeatableRecoveryActionIds.includes(actionId) &&
+    isActiveRecoveryAction(actionId)
+  );
+}
+
+function recoveryHintForAction(actionId) {
+  const need = recoveryNeedForAction(actionId);
+  if (!need) return "短线恢复";
+  if (save.done?.[actionId]) return `${need.hint} 这张星卡可短线再接一次。`;
+  return need.hint;
+}
+
+function recoveryCandidateScore(actionId) {
+  return activeRecoveryNeeds().reduce((best, need, needIndex) => {
+    const actionIndex = need.actions.indexOf(actionId);
+    if (actionIndex < 0 || !actionSupportsRecoveryNeed(actionId, need)) return best;
+    const donePenalty = save.done?.[actionId] ? 20 : 0;
+    return Math.min(best, needIndex * 100 + actionIndex * 10 + donePenalty);
+  }, 9999);
+}
+
+function recoveryCandidateActionIds(currentActionId = "", options = {}) {
+  const includeDoneRepeats = options.includeDoneRepeats !== false;
+  const seen = new Set();
+  return activeRecoveryNeeds()
+    .flatMap((need) => need.actions)
+    .filter((actionId) => {
+      if (seen.has(actionId) || actionId === currentActionId || !actions[actionId]) return false;
+      seen.add(actionId);
+      if (save.done?.[actionId] && (!includeDoneRepeats || !canRepeatRecoveryAction(actionId))) return false;
+      if (!isActiveRecoveryAction(actionId)) return false;
+      const result = evaluateAction(actions[actionId], actionId, { ignoreDailyLimit: true });
+      return ["accept", "lighter", "move"].includes(result);
+    })
+    .sort((a, b) => recoveryCandidateScore(a) - recoveryCandidateScore(b));
+}
+
+function recoveryTodayCard() {
+  const needs = activeRecoveryNeeds();
+  if (!needs.length) return null;
+  const primaryNeed = needs[0];
+  const candidates = recoveryCandidateActionIds("", { includeDoneRepeats: true });
+  const action = candidates.find((actionId) => primaryNeed.actions.includes(actionId)) || candidates[0];
+  if (!action) return null;
+  const backups = candidates.filter((actionId) => actionId !== action).slice(0, 2);
+  const backupSet = new Set([action, ...backups]);
+  const fallbackBackups = recoveryActionIds()
+    .filter((actionId) => !backupSet.has(actionId) && actions[actionId] && (!save.done?.[actionId] || canRepeatRecoveryAction(actionId)))
+    .slice(0, 2 - backups.length);
+  return {
+    summary: primaryNeed.summary,
+    focus: primaryNeed.focus,
+    hint: primaryNeed.hint,
+    wish: primaryNeed.wish,
+    reason: primaryNeed.reason,
+    action,
+    backups: [...backups, ...fallbackBackups].slice(0, 2),
+  };
 }
 
 function recentOutcomeCount(actionId, outcome = "") {
@@ -2572,6 +3178,8 @@ function noteDailyActionPace(now = Date.now()) {
   save.dailyPace.lastActionAt = now;
 }
 function closingActionId() {
+  const recoveryAction = recoveryCandidateActionIds("", { includeDoneRepeats: true })[0];
+  if (recoveryAction) return recoveryAction;
   return ["rest", "memory", "tidy"].find((actionId) => !save.done?.[actionId]) || "rest";
 }
 
@@ -2597,6 +3205,12 @@ function formSupportForAction(action) {
 function actionLocationReason(action) {
   if (!action?.place || action.place === save.location) return "";
   return `筱七现在在${getPlace().name}，这张星卡要先到${getPlace(action.place).name}`;
+}
+
+function mapReturnActionMatchesPlace(placeId = save.location) {
+  const action = actions[mapReturnActionId];
+  if (!action || action.place !== placeId) return false;
+  return !save.done?.[mapReturnActionId] || canRepeatRecoveryAction(mapReturnActionId);
 }
 
 function listIncludes(list = [], value = "") {
@@ -2653,12 +3267,13 @@ function weatherActionHint(actionId = "") {
 }
 
 function actionLimitReason(action, actionId = "") {
-  if (save.done?.[actionId]) return "今天已经记录过";
+  const repeatRecovery = canRepeatRecoveryAction(actionId);
+  if (save.done?.[actionId] && !repeatRecovery) return "今天已经记录过";
   if (save.done?.nightReview) return "今晚已收尾，明天再继续";
   const care = resolveXiaoqiState({ placeId: action?.place || save.location, action, actionId });
   if (recentOutcomeCount(actionId, "refuse") >= 2) return "这件事刚被婉拒过，先给她一点恢复时间";
   if (care.hardRecovery && !recoveryActionIds().includes(actionId)) return care.reason;
-  if (isDailyFull() && !["rest", "memory", "tidy"].includes(actionId)) return "今天已经安排了三段日常，先留一点空白";
+  if (isDailyFull() && !["rest", "memory", "tidy"].includes(actionId) && !isActiveRecoveryAction(actionId)) return "今天已经安排了三段日常，先留一点空白";
   if (weatherActionTone(actionId) === "block") return weatherActionHint(actionId);
   const locationReason = actionLocationReason(action);
   if (locationReason) return locationReason;
@@ -2678,6 +3293,8 @@ function recordNegotiation(actionId, outcome, reason = "") {
 }
 
 function lightAlternativeActionId(currentActionId = "") {
+  const recoveryCandidate = recoveryCandidateActionIds(currentActionId, { includeDoneRepeats: true })[0];
+  if (recoveryCandidate) return recoveryCandidate;
   const candidates = ["rest", "meal", "garden", "tidy", "memory"].filter(
     (actionId) => actionId !== currentActionId && !save.done?.[actionId],
   );
@@ -2766,6 +3383,10 @@ function rhythmWord() {
 function setElementText(id, text) {
   const element = document.getElementById(id);
   if (element) element.textContent = text;
+}
+
+function trimSentenceEnd(text = "") {
+  return String(text).trim().replace(/[。！？.!?]+$/u, "");
 }
 
 function homePlaceStickerLabel(placeId = save.location) {
@@ -2864,6 +3485,112 @@ function homeWishSignalLabel(mapState, readiness) {
   return mapState.label;
 }
 
+const wishSpellPool = [
+  "光在暗处有名字。",
+  "沉默并非空白。",
+  "影子记得光的形状。",
+  "远方也住在此刻。",
+  "星辰各有背面。",
+  "时间从不直行。",
+  "空白藏着方向。",
+  "深处没有边界。",
+  "小光先于答案抵达。",
+  "门外仍是宇宙。",
+  "未见之物仍在生长。",
+  "每次停留都在远行。",
+  "黑暗替微光保存名字。",
+  "风停下，世界仍在移动。",
+  "遗忘也会留下形状。",
+  "路在脚步之后出现。",
+  "答案醒在问题之后。",
+  "此刻比永远更深。",
+  "无声之处，也有潮汐。",
+  "光穿过，也会停留。",
+  "看不见的仍在转向。",
+  "边界只是光的迟疑。",
+  "星河从一粒尘埃开始。",
+  "所有抵达都曾迷路。",
+  "距离是另一种靠近。",
+  "消失只是换了方向。",
+  "夜色并不拒绝光。",
+  "未知也在凝视我们。",
+  "名字之外，万物相连。",
+  "终点在起点里沉睡。",
+  "微光知道黑暗的边界。",
+  "世界在凝视中显形。",
+  "失去的仍参与此刻。",
+  "漂流也有自己的轨道。",
+  "宇宙从不重复沉默。",
+  "一瞬也能容下永恒。",
+  "远处正从脚下开始。",
+  "静止只是缓慢的远行。",
+  "每颗星都在告别过去。",
+  "无形之物最先抵达。",
+  "夜晚替万物保存秘密。",
+  "看见之前，光已出发。",
+  "未完成，也是一种形状。",
+  "一切经过，都留下引力。",
+  "星光抵达时，星已远去。",
+  "我们只借住在此刻。",
+  "每一道门都通向未知。",
+  "小光也曾拥有名字。",
+  "秘密不需要被解开。",
+];
+
+const wishSpellEchoes = [
+  "不必解释。",
+  "让它停留片刻。",
+  "答案正在更深处。",
+  "读过，便已发生。",
+  "它只向此刻显现。",
+  "有些小光不必寻找。",
+  "先听见沉默。",
+  "把余义留给星空。",
+];
+
+const wishSpellSeals = ["无名星印", "寂光密语", "远潮残响", "暗轨箴言", "折光短章", "中庭秘句", "星桥谜语", "晨昏星印"];
+
+function stableTextHash(key = "") {
+  let hash = 2166136261;
+  String(key).split("").forEach((char) => {
+    hash ^= char.charCodeAt(0);
+    hash = Math.imul(hash, 16777619);
+  });
+  return hash >>> 0;
+}
+
+function pickDailyPart(items = [], key = "") {
+  if (!items.length) return "";
+  return items[stableTextHash(key) % items.length];
+}
+
+function dailyWishSpell(todayCard, actionId, place) {
+  const day = Math.max(1, Number(save.earthDays || save.day || 1));
+  const key = `${save.sessionKey}-${save.weather}-${day}-${actionId}-${place.id}`;
+  const spellOffset = stableTextHash(`${save.sessionKey}-wish-spell`) % wishSpellPool.length;
+  return {
+    key,
+    text: wishSpellPool[(spellOffset + day - 1) % wishSpellPool.length],
+    hint: pickDailyPart(wishSpellEchoes, `${key}-echo`),
+    seal: pickDailyPart(wishSpellSeals, `${key}-seal`),
+    day,
+  };
+}
+
+function setWishCardFlipped(card = document.getElementById("wishCard"), flipped = false) {
+  if (!card) return;
+  card.classList.toggle("is-flipped", flipped);
+  card.setAttribute("aria-pressed", String(flipped));
+  card.setAttribute("aria-label", flipped ? "今日小愿望背面，轻触回到愿望" : "今日小愿望，轻触翻看星际咒语");
+  card.querySelector(".wish-face-front")?.setAttribute("aria-hidden", flipped ? "true" : "false");
+  card.querySelector(".wish-face-back")?.setAttribute("aria-hidden", flipped ? "false" : "true");
+}
+
+function toggleWishCard(card = document.getElementById("wishCard")) {
+  if (!card) return;
+  setWishCardFlipped(card, !card.classList.contains("is-flipped"));
+}
+
 function homeRhythmNowLabel(rhythm) {
   const completed = completedActionIds().length;
   if (save.done?.nightReview) return "已经收灯";
@@ -2894,9 +3621,16 @@ function renderHomeSummary(todayCard, rhythm) {
   const actionMeta = actionScheduleMeta[todayCard.action] || {};
   const wishCard = document.getElementById("wishCard");
   const rhythmCard = document.getElementById("rhythmCard");
+  const spell = dailyWishSpell(todayCard, todayCard.action, place);
 
   if (wishCard) wishCard.dataset.signal = homeSignalSkin(mapState);
   if (wishCard) wishCard.dataset.readiness = readiness.tone || "ok";
+  if (wishCard) {
+    if (wishCard.dataset.spellKey && wishCard.dataset.spellKey !== spell.key) {
+      setWishCardFlipped(wishCard, false);
+    }
+    wishCard.dataset.spellKey = spell.key;
+  }
   if (rhythmCard) rhythmCard.dataset.rhythm = homeRhythmSkin(rhythm);
 
   setElementText("wishSummary", action?.label || todayCard.focus || todayCard.summary);
@@ -2906,6 +3640,10 @@ function renderHomeSummary(todayCard, rhythm) {
   setElementText("wishPlaceName", place.name);
   setElementText("wishActionTag", homeWishActionTag(todayCard.action) || actionMeta.role || "轻日常");
   setElementText("wishRouteMeta", homeWishRouteLine(todayCard.action, place, mapState, readiness));
+  setElementText("wishSpell", spell.text);
+  setElementText("wishSpellHint", spell.hint);
+  setElementText("wishSpellPlace", place.name);
+  setElementText("wishSpellSeed", `${spell.seal} · 第${spell.day}日`);
 
   setElementText("rhythmSummary", rhythm.title);
   setElementText("rhythmNote", rhythm.note);
@@ -2939,6 +3677,364 @@ function weatherPlaySummary(weather = getWeather()) {
   if (good) parts.push(`适合：${good}`);
   if (caution || weather.blockPlaces?.length) parts.push(`谨慎：${caution || "外环远路线"}`);
   return parts.length ? parts.join("；") : weather.scheduleNote || weather.effect || "按筱七状态安排";
+}
+
+function weatherRouteSummary(weather = getWeather()) {
+  const placeNames = (ids = [], limit = 3) =>
+    ids
+      .map((placeId) => places.find((place) => place.id === placeId)?.name.replace("星图", ""))
+      .filter(Boolean)
+      .slice(0, limit)
+      .join("、");
+  const good = placeNames(weather.goodPlaces);
+  const slow = placeNames(weather.slowPlaces, 2);
+  const blocked = placeNames(weather.blockPlaces, 2);
+  const parts = [];
+  if (good) parts.push(`增强：${good}`);
+  if (slow) parts.push(`偏轻：${slow}`);
+  if (blocked) parts.push(`收光：${blocked}`);
+  return parts.length ? parts.join("；") : weather.mapNote || "常规路线保持稳定";
+}
+
+function weatherStationGroup(weatherId = "") {
+  return weatherStationGroups.find((group) => group.weatherIds.includes(weatherId)) || weatherStationGroups[0];
+}
+
+function weatherArtHtml(weather) {
+  const src = weatherArtSrc(weather.id);
+  const image = src ? `<img src="${escapeHtml(src)}" alt="" loading="lazy" decoding="async" />` : "";
+  return `
+    <div class="weather-art${src ? " has-image" : ""}" data-weather-art="${weather.id}" role="img" aria-label="${escapeHtml(weather.label)}示意图">
+      ${image}
+      <i aria-hidden="true"></i><span aria-hidden="true"></span><b aria-hidden="true"></b><em aria-hidden="true"></em>
+    </div>
+  `;
+}
+
+function weatherStationCardHtml(weather, currentId = "") {
+  const group = weatherStationGroup(weather.id);
+  const isCurrent = weather.id === currentId;
+  return `
+    <article class="weather-archive-card ${isCurrent ? "current" : ""}" data-weather-tone="${group.id}">
+      ${weatherArtHtml(weather)}
+      <div class="weather-archive-copy">
+        <div class="weather-archive-title">
+          <span>${escapeHtml(weather.summary || group.label)}</span>
+          ${isCurrent ? "<em>今日</em>" : ""}
+        </div>
+        <h3>${escapeHtml(weather.label)}</h3>
+        <p>${escapeHtml(weather.note || weather.effect)}</p>
+        <dl>
+          <div><dt>路线</dt><dd>${escapeHtml(weatherRouteSummary(weather))}</dd></div>
+          <div><dt>隐藏观测</dt><dd>${escapeHtml(weatherHiddenPlay[weather.id] || "按地点状态留下不同回声。")}</dd></div>
+        </dl>
+      </div>
+    </article>
+  `;
+}
+
+function renderWeatherStation() {
+  const dialog = document.getElementById("weatherStationDialog");
+  if (!dialog) return;
+  const current = getWeather();
+  const currentGroup = weatherStationGroup(current.id);
+  const groupsHtml = weatherStationGroups
+    .map((group) => {
+      const cards = group.weatherIds
+        .map((weatherId) => weatherMeta[weatherId])
+        .filter(Boolean)
+        .map((weather) => weatherStationCardHtml(weather, current.id))
+        .join("");
+      return `
+        <section class="weather-archive-group" id="weatherArchiveGroup-${group.id}" data-weather-group="${group.id}" aria-labelledby="weatherGroup-${group.id}">
+          <header>
+            <div><span>气象分区</span><h2 id="weatherGroup-${group.id}">${group.label}</h2></div>
+            <p>${group.note}</p>
+          </header>
+          <div class="weather-archive-grid">${cards}</div>
+        </section>
+      `;
+    })
+    .join("");
+
+  dialog.innerHTML = `
+    <div class="weather-station-shell" role="dialog" aria-modal="true" aria-labelledby="weatherStationTitle">
+      <header class="weather-station-head">
+        <button type="button" data-weather-station-close aria-label="返回星居" title="返回星居"><span aria-hidden="true">←</span></button>
+        <div><span>STARBRIDGE WEATHER</span><h1 id="weatherStationTitle">星桥气象台</h1></div>
+        <strong>${weatherPool.length} 种</strong>
+      </header>
+      <div class="weather-station-scroll">
+        <section class="weather-station-now" data-weather-tone="${currentGroup.id}" aria-labelledby="weatherNowTitle">
+          ${weatherArtHtml(current)}
+          <div class="weather-now-copy">
+            <span class="weather-now-badge">今日 · ${currentGroup.label}</span>
+            <h2 id="weatherNowTitle">${escapeHtml(current.label)}</h2>
+            <p>${escapeHtml(current.note || current.effect)}</p>
+          </div>
+          <div class="weather-now-readout">
+            <div><span>路线倾向</span><strong>${escapeHtml(current.mapNote || weatherRouteSummary(current))}</strong></div>
+            <div><span>行动建议</span><strong>${escapeHtml(weatherPlaySummary(current))}</strong></div>
+            <div><span>隐藏观测</span><strong>${escapeHtml(weatherHiddenPlay[current.id] || "按地点状态留下不同回声。")}</strong></div>
+          </div>
+        </section>
+        <div class="weather-station-index" aria-label="跳转到气象档案分区">
+          ${weatherStationGroups.map((group) => `<button type="button" data-weather-group-jump="${group.id}" data-weather-tone="${group.id}" aria-label="查看${group.label}，${group.weatherIds.length}种天气"><span>${group.label}</span><b>${group.weatherIds.length}</b></button>`).join("")}
+        </div>
+        <div class="weather-archive">${groupsHtml}</div>
+      </div>
+    </div>
+  `;
+}
+
+function jumpToWeatherGroup(groupId = "") {
+  const target = document.getElementById(`weatherArchiveGroup-${groupId}`);
+  if (!target) return;
+  target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  target.classList.remove("is-jump-target");
+  requestAnimationFrame(() => target.classList.add("is-jump-target"));
+  window.setTimeout(() => target.classList.remove("is-jump-target"), 900);
+}
+
+function openWeatherStation(trigger = document.activeElement) {
+  const dialog = document.getElementById("weatherStationDialog");
+  if (!dialog) return;
+  weatherStationTrigger = trigger instanceof HTMLElement ? trigger : null;
+  renderWeatherStation();
+  setSceneHudExpanded(false);
+  dialog.classList.remove("hidden");
+  dialog.setAttribute("aria-hidden", "false");
+  document.body.classList.add("weather-station-open");
+  activeBgmOverrideKey = "weatherStation";
+  syncBgm();
+  requestAnimationFrame(() => dialog.querySelector("[data-weather-station-close]")?.focus());
+}
+
+function closeWeatherStation(options = {}) {
+  const dialog = document.getElementById("weatherStationDialog");
+  if (!dialog || dialog.classList.contains("hidden")) return;
+  if (options.sound) playGameSfx("dialogClose");
+  dialog.classList.add("hidden");
+  dialog.setAttribute("aria-hidden", "true");
+  dialog.innerHTML = "";
+  document.body.classList.remove("weather-station-open");
+  if (activeBgmOverrideKey === "weatherStation") {
+    activeBgmOverrideKey = "";
+    syncBgm();
+  }
+  const trigger = weatherStationTrigger;
+  weatherStationTrigger = null;
+  if (trigger?.isConnected) requestAnimationFrame(() => trigger.focus());
+}
+
+function shiftMonthKey(monthKey = currentCycleKey().slice(0, 7), amount = 0) {
+  const [year, month] = monthKey.split("-").map(Number);
+  const date = new Date(year || new Date().getFullYear(), (month || 1) - 1 + amount, 1);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function stayDateLabel(dateKey = currentCycleKey()) {
+  const [year, month, day] = dateKey.split("-").map(Number);
+  return `${year}年${month}月${day}日`;
+}
+
+function loginDayStreak(records = []) {
+  const keys = new Set(records.map((item) => item.sessionKey));
+  let cursor = currentCycleKey();
+  let streak = 0;
+  while (keys.has(cursor)) {
+    streak += 1;
+    const date = cycleDate(cursor);
+    date.setDate(date.getDate() - 1);
+    cursor = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  }
+  return streak;
+}
+
+function stayWeatherThumb(weather, className = "") {
+  if (!weather) return `<span class="stay-weather-thumb ${className}" aria-hidden="true"><i></i></span>`;
+  const src = weatherArtSrc(weather.id);
+  const loading = className.includes("is-detail") ? "eager" : "lazy";
+  return `
+    <span class="stay-weather-thumb ${className}" data-weather-tone="${weatherStationGroup(weather.id).id}" aria-hidden="true">
+      ${src ? `<img src="${escapeHtml(src)}" alt="" loading="${loading}" decoding="async" />` : "<i></i>"}
+    </span>
+  `;
+}
+
+function renderStayArchive() {
+  const dialog = document.getElementById("stayArchiveDialog");
+  if (!dialog) return;
+  const records = sanitizeLoginDays(save.loginDays, save.history);
+  const recordMap = new Map(records.map((item) => [item.sessionKey, item]));
+  const currentKey = currentCycleKey();
+  const currentMonth = currentKey.slice(0, 7);
+  const earliestMonth = records[0]?.sessionKey.slice(0, 7) || currentMonth;
+  if (!stayCalendarMonth || stayCalendarMonth > currentMonth) stayCalendarMonth = currentMonth;
+  if (stayCalendarMonth < earliestMonth) stayCalendarMonth = earliestMonth;
+
+  const [year, month] = stayCalendarMonth.split("-").map(Number);
+  const daysInMonth = new Date(year, month, 0).getDate();
+  const firstWeekday = new Date(year, month - 1, 1).getDay();
+  const monthRecords = records.filter((item) => item.sessionKey.startsWith(`${stayCalendarMonth}-`));
+  if (!stayCalendarSelectedKey.startsWith(`${stayCalendarMonth}-`)) {
+    stayCalendarSelectedKey = monthRecords.at(-1)?.sessionKey || `${stayCalendarMonth}-01`;
+  }
+  const selectedRecord = recordMap.get(stayCalendarSelectedKey);
+  const selectedWeather = selectedRecord ? weatherMeta[normalizeWeatherId(selectedRecord.weather)] : null;
+  const selectedWeatherGroup = selectedWeather ? weatherStationGroup(selectedWeather.id) : null;
+  const selectedWeatherRoute = selectedWeather
+    ? selectedWeather.mapNote || weatherRouteSummary(selectedWeather)
+    : "";
+  const selectedIsFuture = stayCalendarSelectedKey > currentKey;
+  const calendarCells = [];
+
+  for (let index = 0; index < firstWeekday; index += 1) {
+    calendarCells.push('<span class="stay-calendar-empty" aria-hidden="true"></span>');
+  }
+  for (let day = 1; day <= daysInMonth; day += 1) {
+    const dateKey = `${stayCalendarMonth}-${String(day).padStart(2, "0")}`;
+    const record = recordMap.get(dateKey);
+    const weather = record ? weatherMeta[normalizeWeatherId(record.weather)] : null;
+    const tone = weather ? weatherStationGroup(weather.id).id : "";
+    const classes = [
+      "stay-calendar-day",
+      record ? "is-logged" : "",
+      dateKey === currentKey ? "is-today" : "",
+      dateKey === stayCalendarSelectedKey ? "is-selected" : "",
+      dateKey > currentKey ? "is-future" : "",
+    ]
+      .filter(Boolean)
+      .join(" ");
+    const stateLabel = dateKey > currentKey ? "尚未到来" : record ? `已登录，${weather?.label || "天气记录未存"}` : "未登录";
+    calendarCells.push(`
+      <button class="${classes}" type="button" data-stay-day="${dateKey}" ${tone ? `data-weather-tone="${tone}"` : ""} aria-label="${stayDateLabel(dateKey)}，${stateLabel}" title="${stateLabel}" ${dateKey > currentKey ? "disabled" : ""}>
+        <b>${day}</b><i aria-hidden="true"></i>
+      </button>
+    `);
+  }
+
+  const weatherTrail = monthRecords.length
+    ? monthRecords
+        .map((record) => {
+          const weather = weatherMeta[normalizeWeatherId(record.weather)];
+          const day = Number(record.sessionKey.slice(-2));
+          return `
+            <button type="button" data-stay-day="${record.sessionKey}" class="${record.sessionKey === stayCalendarSelectedKey ? "is-selected" : ""}" aria-label="${day}日，${weather?.label || "天气记录未存"}">
+              ${stayWeatherThumb(weather, "is-small")}
+              <span><b>${day}日</b><small>${escapeHtml(weather?.label || "旧版记录")}</small></span>
+            </button>
+          `;
+        })
+        .join("")
+    : '<p class="stay-weather-empty">这个月还没有点亮星居。</p>';
+
+  const detailHtml = selectedIsFuture
+    ? `<div class="stay-day-detail-copy"><span>尚未抵达</span><h2>${stayDateLabel(stayCalendarSelectedKey)}</h2><p>未来的天气会在那天登录星居后留下。</p></div>`
+    : selectedRecord
+      ? `
+        ${stayWeatherThumb(selectedWeather, "is-detail")}
+        <div class="stay-day-detail-copy">
+          <span>第${selectedRecord.earthDay}日 · ${stayDateLabel(stayCalendarSelectedKey)}</span>
+          <h2>${escapeHtml(selectedWeather?.label || "天气记录未存")}</h2>
+          ${
+            selectedWeather
+              ? `<div class="stay-day-detail-tags"><span data-weather-tone="${selectedWeatherGroup.id}">${escapeHtml(selectedWeatherGroup.label)}</span><span>${escapeHtml(selectedWeather.summary || "星桥天气")}</span></div>`
+              : ""
+          }
+          <p>${escapeHtml(selectedWeather?.note || selectedWeather?.effect || "这一天已经登录星居，但旧版本没有保存当日天气。")}</p>
+          ${selectedWeatherRoute ? `<div class="stay-day-route"><b>路线记录</b><span>${escapeHtml(selectedWeatherRoute)}</span></div>` : ""}
+        </div>
+      `
+      : `
+        <span class="stay-day-rest-mark" aria-hidden="true"><i></i></span>
+        <div class="stay-day-detail-copy">
+          <span>${stayDateLabel(stayCalendarSelectedKey)}</span>
+          <h2>这天没有点亮星居</h2>
+          <p>没有登录就不会补写天气。空白也会原样留在停留册里。</p>
+        </div>
+      `;
+
+  dialog.innerHTML = `
+    <div class="stay-archive-shell" role="dialog" aria-modal="true" aria-labelledby="stayArchiveTitle">
+      <header class="stay-archive-head">
+        <button type="button" data-stay-archive-close aria-label="返回星居" title="返回星居">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div><span>EARTH STAY LOG</span><h1 id="stayArchiveTitle">地球停留册</h1></div>
+        <strong>${records.length}日</strong>
+      </header>
+      <div class="stay-archive-scroll">
+        <section class="stay-archive-summary" aria-label="登录记录概览">
+          <div><span>点亮记录</span><strong>${records.length}日</strong></div>
+          <div><span>连续相遇</span><strong>${loginDayStreak(records)}日</strong></div>
+          <div><span>本月点亮</span><strong>${monthRecords.length}日</strong></div>
+        </section>
+        <section class="stay-calendar" aria-label="${year}年${month}月登录日历">
+          <header>
+            <div><span>登录日历</span><h2>${year}年 ${month}月</h2></div>
+            <div class="stay-calendar-nav">
+              <button type="button" data-stay-month-shift="-1" aria-label="上一个月" ${stayCalendarMonth <= earliestMonth ? "disabled" : ""}><span aria-hidden="true">‹</span></button>
+              <button type="button" data-stay-month-shift="1" aria-label="下一个月" ${stayCalendarMonth >= currentMonth ? "disabled" : ""}><span aria-hidden="true">›</span></button>
+            </div>
+          </header>
+          <div class="stay-calendar-week" aria-hidden="true"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+          <div class="stay-calendar-grid">${calendarCells.join("")}</div>
+          <div class="stay-calendar-legend"><span><i></i>登录点亮</span><span><i></i>今日</span></div>
+          <div class="stay-weather-legend" aria-label="天气分区颜色">
+            ${weatherStationGroups.map((group) => `<span data-weather-tone="${group.id}"><i></i>${group.label}</span>`).join("")}
+          </div>
+        </section>
+        <section class="stay-weather-records" aria-label="本月每日星桥天气记录">
+          <header><span>本月气象轨迹</span><strong>${monthRecords.length ? "轻触日期查看" : "等待记录"}</strong></header>
+          <div class="stay-weather-trail">${weatherTrail}</div>
+        </section>
+        <section class="stay-day-detail" aria-live="polite">${detailHtml}</section>
+      </div>
+    </div>
+  `;
+}
+
+function openStayArchive(trigger = document.activeElement) {
+  const dialog = document.getElementById("stayArchiveDialog");
+  if (!dialog) return;
+  recordLoginDay();
+  stayArchiveTrigger = trigger instanceof HTMLElement ? trigger : null;
+  stayCalendarMonth = currentCycleKey().slice(0, 7);
+  stayCalendarSelectedKey = currentCycleKey();
+  renderStayArchive();
+  setSceneHudExpanded(false);
+  dialog.classList.remove("hidden");
+  dialog.setAttribute("aria-hidden", "false");
+  document.body.classList.add("stay-archive-open");
+  requestAnimationFrame(() => dialog.querySelector("[data-stay-archive-close]")?.focus());
+}
+
+function closeStayArchive(options = {}) {
+  const dialog = document.getElementById("stayArchiveDialog");
+  if (!dialog || dialog.classList.contains("hidden")) return;
+  if (options.sound) playGameSfx("dialogClose");
+  dialog.classList.add("hidden");
+  dialog.setAttribute("aria-hidden", "true");
+  dialog.innerHTML = "";
+  document.body.classList.remove("stay-archive-open");
+  const trigger = stayArchiveTrigger;
+  stayArchiveTrigger = null;
+  if (trigger?.isConnected) requestAnimationFrame(() => trigger.focus());
+}
+
+function changeStayCalendarMonth(amount = 0) {
+  stayCalendarMonth = shiftMonthKey(stayCalendarMonth, Number(amount) || 0);
+  const records = sanitizeLoginDays(save.loginDays, save.history).filter((item) => item.sessionKey.startsWith(`${stayCalendarMonth}-`));
+  stayCalendarSelectedKey = records.at(-1)?.sessionKey || `${stayCalendarMonth}-01`;
+  renderStayArchive();
+}
+
+function selectStayCalendarDay(dateKey = "") {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey) || dateKey > currentCycleKey()) return;
+  stayCalendarSelectedKey = dateKey;
+  renderStayArchive();
+  requestAnimationFrame(() => document.querySelector(`[data-stay-day="${dateKey}"]`)?.focus({ preventScroll: true }));
 }
 
 function weatherStatusDelta(actionId = "", result = "accept") {
@@ -2982,6 +4078,9 @@ function nextResetLabel() {
 function getTodayCard() {
   const weather = getWeather();
   const completed = completedActionIds();
+  const recoveryCard = recoveryTodayCard();
+
+  if (recoveryCard) return recoveryCard;
 
   if (completed.length >= 3) {
     const action = closingActionId();
@@ -3033,9 +4132,9 @@ function getTodayCard() {
     return {
       summary: weather.summary || "天气",
       focus: weather.focus || actions[weather.focusAction].label,
-      hint: weather.effect || weather.daily || "星桥天气有变化，只看一眼就回来。",
+      hint: weather.effect || weather.scheduleNote || weather.note || "星桥天气有变化，只看一眼就回来。",
       wish: weather.wish || `想按${weather.label}安排一件轻日常`,
-      reason: weather.reason || weather.daily || weather.note || "今天的星桥天气会影响路线，按适合的事来。",
+      reason: weather.reason || weather.scheduleNote || weather.effect || weather.note || "今天的星桥天气会影响路线，按适合的事来。",
       action: weather.focusAction,
       backups: (weather.backups || ["memory", "tidy"]).filter((actionId) => actionId !== weather.focusAction).slice(0, 2),
     };
@@ -3100,6 +4199,50 @@ function statusRgb(key) {
   return rgb[key] || "110, 199, 59";
 }
 
+function memoryMarkMeta(item = {}) {
+  const text = `${item.title || ""} ${item.text || ""} ${item.place || ""}`;
+  const matchers = [
+    [/缓息走廊|缓息/u, { glyph: "息", tone: "breath", label: "缓息星螺" }],
+    [/早餐|营养|补给|吃|能量/u, { glyph: "补", tone: "life", label: "补给记录" }],
+    [/星眠|休息|晚安|低噪/u, { glyph: "眠", tone: "rest", label: "休息记录" }],
+    [/花园|散步|叶影|心情/u, { glyph: "叶", tone: "mood", label: "心情记录" }],
+    [/整理|星居|房间|中庭/u, { glyph: "居", tone: "home", label: "星居记录" }],
+    [/知识|资料|学习|词汇/u, { glyph: "知", tone: "signal", label: "知识记录" }],
+    [/观测|星桥|微光|信号/u, { glyph: "观", tone: "signal", label: "观测记录" }],
+    [/地球|城市|窗口|街区/u, { glyph: "地", tone: "earth", label: "近地记录" }],
+  ];
+  return matchers.find(([pattern]) => pattern.test(text))?.[1] || { glyph: "记", tone: "daily", label: "生活记录" };
+}
+
+function setSceneHudExpanded(expanded) {
+  const shell = document.querySelector(".scene-hud-shell");
+  const toggle = shell?.querySelector("[data-scene-hud-toggle]");
+  const panel = document.getElementById("sceneHudPanel");
+  const scene = shell?.closest(".scene-band");
+  if (!shell || !toggle || !panel || !scene) return;
+  shell.classList.toggle("is-collapsed", !expanded);
+  scene.classList.toggle("scene-hud-open", expanded);
+  toggle.setAttribute("aria-expanded", String(expanded));
+  toggle.setAttribute("aria-label", expanded ? "收起中庭状态" : "展开中庭状态");
+  toggle.title = expanded ? "收起中庭状态" : "展开中庭状态";
+  panel.setAttribute("aria-hidden", String(!expanded));
+}
+
+function renderSceneHud() {
+  const scene = document.querySelector(".scene-band");
+  if (!scene) return;
+  Object.entries(save.status).forEach(([key, value]) => {
+    scene.style.setProperty(`--scene-${key}`, `${clamp(value)}%`);
+    scene.dataset[key] = value < 38 ? "low" : value < 68 ? "mid" : "high";
+    const item = scene.querySelector(`.scene-hud-${key}`);
+    if (item) item.setAttribute("aria-label", `${shortStatusLabel(key)}：${statusWord(key)}，${clamp(value)}点`);
+  });
+  setElementText("sceneEnergyWord", statusWord("energy"));
+  setElementText("sceneMoodWord", statusWord("mood"));
+  setElementText("sceneLifeWord", statusWord("life"));
+  setElementText("sceneConnectionWord", statusWord("connection"));
+}
+
 function actionImpactHtml(action) {
   const items = Object.entries(action.impact || {})
     .filter(([key, value]) => key in statusMeta && value !== 0)
@@ -3112,7 +4255,8 @@ function actionImpactHtml(action) {
 }
 
 function actionReadiness(actionId) {
-  if (save.done?.[actionId]) {
+  const repeatRecovery = canRepeatRecoveryAction(actionId);
+  if (save.done?.[actionId] && !repeatRecovery) {
     return { label: "已完成", tone: "done", hint: "今天已完成", reason: "今天已经记录过" };
   }
 
@@ -3134,6 +4278,14 @@ function actionReadiness(actionId) {
     later: { label: "稍后", tone: "later", hint: reason || "先换更轻的事" },
     refuse: { label: "先不接", tone: "hold", hint: reason || "尊重她的节奏" },
   };
+  if (repeatRecovery && ["accept", "lighter"].includes(result)) {
+    return {
+      label: "短线恢复",
+      tone: "light",
+      hint: recoveryHintForAction(actionId),
+      reason: reason || recoveryHintForAction(actionId),
+    };
+  }
   return { ...(meta[result] || meta.accept), reason };
 }
 
@@ -3278,7 +4430,7 @@ function evaluateAction(action, actionId = "", options = {}) {
   const care = resolveXiaoqiState({ placeId: action?.place || save.location, action, actionId });
   if (recentOutcomeCount(actionId, "refuse") >= 2) return "later";
   if (care.hardRecovery && !recoveryActionIds().includes(actionId)) return "refuse";
-  if (!options.ignoreDailyLimit && isDailyFull() && !["rest", "memory", "tidy"].includes(actionId)) return "later";
+  if (!options.ignoreDailyLimit && isDailyFull() && !["rest", "memory", "tidy"].includes(actionId) && !isActiveRecoveryAction(actionId)) return "later";
   const weatherTone = weatherActionTone(actionId);
   if (weatherTone === "block") return "later";
   if (!options.ignoreLocation && action?.place && action.place !== save.location) return "move";
@@ -3346,9 +4498,26 @@ function homeActionPreviewCopy(actionId) {
     };
   }
   return {
-    speech: `${action.label}星卡已亮起。首页只提示，执行请进星卡。`,
+    speech: `${action.label}星卡已亮起。先到星卡页确认，再让筱七接住这段安排。`,
     toast: "星卡亮起，去星卡页查看。",
   };
+}
+
+function touchScenePulse() {
+  const place = getPlace();
+  const rhythm = rhythmInfo();
+  const weather = getWeather();
+  const lines = [
+    `${place.name}的微光回应了一下。筱七还在这里，不需要马上做决定。`,
+    `星桥天气是${weather.label}。她看了一眼中庭光线，确认今天可以慢慢来。`,
+    `${rhythm.title}节奏保持着。筱七把提示音调轻，只留下一点陪伴感。`,
+    `${placeCopy(place.id, "desc")} 她听见了这次轻触。`,
+  ];
+  const scene = document.querySelector("[data-scene-touch]");
+  scene?.classList.add("scene-touched");
+  setTimeout(() => scene?.classList.remove("scene-touched"), 700);
+  setSpeech(pickVariant(lines, lines[0]));
+  showToast("中庭脉冲轻轻亮了一下。", { sound: "softPrompt" });
 }
 
 function findScheduleActionTarget(actionId) {
@@ -3407,8 +4576,10 @@ function focusScheduleAction(actionId) {
 function runAction(actionId) {
   const action = actions[actionId];
   if (!action) return;
+  const repeatRecovery = canRepeatRecoveryAction(actionId);
 
-  if (save.done?.[actionId]) {
+  if (save.done?.[actionId] && !repeatRecovery) {
+    if (mapReturnActionId === actionId) mapReturnActionId = "";
     const line = `${action.label}今天已完成，不需要重复。${alternativeCopy(actionId)}`;
     setSpeech(line);
     addFeed(line);
@@ -3418,9 +4589,11 @@ function runAction(actionId) {
   }
 
   const result = evaluateAction(action, actionId);
+  const actionResult = repeatRecovery && result === "accept" ? "lighter" : result;
   const reason = actionLimitReason(action, actionId);
   if (result === "move") {
     selectedMapPlaceId = action.place;
+    mapReturnActionId = actionId;
     const line = `${action.label}要在${getPlace(action.place).name}进行。筱七当前仍在${getPlace().name}，先到地图点亮路线。`;
     setSpeech(line);
     addFeed(line);
@@ -3431,18 +4604,18 @@ function runAction(actionId) {
     switchTab("map");
     return;
   }
-  const baseLine = actionLineCopy(actionId, result);
+  const baseLine = actionLineCopy(actionId, actionResult);
   const reasonCopy = reason ? `原因：${reason}。` : "";
-  const line = result === "later" || result === "refuse" ? `${baseLine}${reasonCopy}${alternativeCopy(actionId)}` : baseLine;
+  const line = actionResult === "later" || actionResult === "refuse" ? `${baseLine}${reasonCopy}${alternativeCopy(actionId)}` : baseLine;
   setSpeech(line);
   addFeed(line);
 
-  recordNegotiation(actionId, result, reason);
+  recordNegotiation(actionId, actionResult, reason);
 
-  if (result === "accept" || result === "lighter") {
-    const scale = (result === "lighter" ? 0.55 : 1) * formSupportForAction(action);
+  if (actionResult === "accept" || actionResult === "lighter") {
+    const scale = (actionResult === "lighter" ? (repeatRecovery ? 0.42 : 0.55) : 1) * formSupportForAction(action);
     notePlaceVisit(save.location);
-    recordPlaceEcho(action.place || save.location, { familiar: action.place === save.location });
+    const voiceChanged = recordPlaceEcho(action.place || save.location, { familiar: action.place === save.location });
     noteDailyActionPace();
     addStatus(scaleObject(action.impact, scale));
     addStatus(weatherStatusDelta(actionId, result));
@@ -3454,20 +4627,28 @@ function runAction(actionId) {
       const weatherNote = weatherLogNote(actionId);
       const formNote = formSupportForAction(action) > 1 ? ` ${getForm().name}让这件事更顺。` : "";
       addLog(
-        result === "lighter"
+        actionResult === "lighter"
           ? `筱七把这件事改成短路线。${entry.text}${weatherNote ? ` ${weatherNote}` : ""}${formNote}`
           : `${entry.text}${weatherNote ? ` ${weatherNote}` : ""}${formNote}`,
-        result === "lighter" ? `${entry.title}（短路线）` : entry.title,
+        repeatRecovery ? `${entry.title}（恢复短线）` : actionResult === "lighter" ? `${entry.title}（短路线）` : entry.title,
       );
       if (currentTab === "memory") logPanelMode = "today";
     }
-    save.done[actionId] = true;
-    showToast(result === "accept" ? "筱七接住了这段安排，日志添了一笔。" : "筱七把安排改成短路线。");
+    if (!repeatRecovery) save.done[actionId] = true;
+    const successToast = repeatRecovery
+      ? "筱七短短恢复了一下。"
+      : voiceChanged
+        ? "有一粒小光落进星螺。"
+        : actionResult === "accept"
+          ? "筱七接住了这段安排，日志添了一笔。"
+          : "筱七把安排改成短路线。";
+    showToast(successToast, voiceChanged ? { sound: "phraseCollect" } : {});
   } else {
-    addHidden({ autonomy: 1, pressure: result === "refuse" ? -2 : 0 });
-    showToast(result === "later" ? "她把节奏放轻了一点。" : "她今天不想接这张星卡。");
+    addHidden({ autonomy: 1, pressure: actionResult === "refuse" ? -2 : 0 });
+    showToast(actionResult === "later" ? "她把节奏放轻了一点。" : "她今天不想接这张星卡。");
   }
 
+  if (mapReturnActionId === actionId) mapReturnActionId = "";
   persistAndRender();
 }
 function composeDailyLog() {
@@ -3526,6 +4707,7 @@ function travelTo(placeId) {
 
   save.location = place.id;
   selectedMapPlaceId = place.id;
+  if (mapReturnActionId && !mapReturnActionMatchesPlace(place.id)) mapReturnActionId = "";
   syncFormToPlace(place.id);
   notePlaceVisit(place.id);
   addStatus({
@@ -3533,9 +4715,12 @@ function travelTo(placeId) {
     mood: place.id === "garden" ? 3 : 0,
     connection: ["city", "observatory"].includes(place.id) ? -1 : 0,
   });
-  const line = mapTravelLine(place, readiness);
+  const returnAction = actions[mapReturnActionId];
+  const nextStep = returnAction ? ` 下一步回到星卡「${returnAction.label}」，再决定完整做还是走短路线。` : "";
+  const line = `${mapTravelLine(place, readiness)}${nextStep}`;
   setSpeech(line);
   addFeed(line);
+  if (returnAction) showToast("已到达目标地点，可以回星卡继续。");
   persistAndRender();
 }
 
@@ -3550,9 +4735,9 @@ function viewPlaceEcho(placeId) {
   selectedMapPlaceId = place.id;
   renderMap();
   const echo = placeEcho(place.id);
-  const phrase = echo?.phrase ? `“${echo.phrase}”` : "这里还只有地点回声。";
-  setSpeech(`${place.name}旁边的留声已打开。${phrase}`);
-  showToast(echo?.phrase ? "已定位到这句留声。" : "已定位到地点回声。");
+  const phrase = echo?.phrase ? `“${echo.phrase}”` : "这里还只有一圈很浅的地点光。";
+  setSpeech(`${place.name}旁边的星螺亮了一下。${phrase}`);
+  showToast(echo?.phrase ? "已定位到这粒小光。" : "已定位到地点光。");
   requestAnimationFrame(() => {
     const target = document.querySelector(".map-current-card");
     if (!target) return;
@@ -3569,11 +4754,19 @@ function guideFromCurrentMapPlace(placeId = save.location) {
   const todayCard = getTodayCard();
   const todayAction = actions[todayCard.action];
   const intentPlace = getPlace(todayAction?.place || save.location);
+  const returnAction = mapReturnActionMatchesPlace(place.id) ? actions[mapReturnActionId] : null;
 
   if (place.id !== save.location) {
     selectedMapPlaceId = place.id;
     renderMap();
     showToast(`已选中${place.name}。`);
+    return;
+  }
+
+  if (returnAction) {
+    setSpeech(`筱七已经到${place.name}。下一步回到星卡「${returnAction.label}」，再决定完整做还是走短路线。`);
+    showToast("已带你回到对应星卡。");
+    focusScheduleAction(mapReturnActionId);
     return;
   }
 
@@ -3771,7 +4964,10 @@ function persistAndRender() {
 
 function setSpeech(text) {
   const el = document.getElementById("speechText");
-  if (el) el.textContent = text;
+  if (!el) return;
+  const line = el.querySelector("[data-speech-line]");
+  if (line) line.textContent = text;
+  else el.textContent = text;
 }
 
 function showToast(text, options = {}) {
@@ -3825,8 +5021,15 @@ function renderHeader() {
   document.getElementById("dayBadge").textContent = `第${earthDays}天`;
   document.getElementById("weatherValue").textContent = weather.short;
   document.getElementById("dailyProgress").style.width = `${progress}%`;
-  document.getElementById("dailyProgressText").textContent = `D${earthDays}`;
+  document.getElementById("dailyProgressText").textContent = `${earthDays}日`;
+  const dailyProgressBadge = document.querySelector(".checkin-day-badge");
+  if (dailyProgressBadge) {
+    dailyProgressBadge.setAttribute("aria-label", `地球停留第${earthDays}日，查看登录日历和每日星桥天气`);
+    dailyProgressBadge.title = "查看地球停留册";
+  }
+  renderSceneHud();
   renderHomeSummary(todayCard, rhythm);
+  renderVoiceBoxTrigger();
   document.getElementById("locationPrompt").textContent = `${todayCard.focus || todayCard.summary} · 去看今日星卡`;
   document.getElementById("earthDaysValue").textContent = `第${earthDays}天`;
   document.getElementById("resetClockText").textContent = `稳定${Math.max(1, Number(save.stableDays || 1))}天`;
@@ -3857,9 +5060,10 @@ function renderHomeActions() {
     const readiness = actionReadiness(actionId);
     button.disabled = false;
     button.classList.remove("done", "limited");
+    const hint = trimSentenceEnd(readiness.hint);
     button.setAttribute(
       "aria-label",
-      `${actions[actionId].label}，${readiness.hint}。点击后跳到星卡里对应的位置，星居首页不会直接执行`,
+      `${actions[actionId].label}，${hint}。点击后跳到星卡里对应的位置，星居首页不会直接执行`,
     );
     button.removeAttribute("aria-disabled");
     button.title = "点击后跳到星卡里对应的位置，这里不直接执行";
@@ -3888,6 +5092,7 @@ function renderMap() {
   const todayCard = getTodayCard();
   const todayAction = actions[todayCard.action];
   const intentPlace = getPlace(todayAction?.place || save.location);
+  const intentActionLabel = todayAction?.label || todayCard.focus || intentPlace.name;
   const sidePath = dailySidePath();
   const completedSidePath = completedDailySidePath();
   const routes = starMapRoutes
@@ -3903,7 +5108,7 @@ function renderMap() {
         .map((anchorId) => {
           const anchor = nodeById[anchorId];
           if (!anchor) return "";
-          return `<line class="side-path" data-route="${anchorId}-${sidePath.id}" x1="${anchor.x}" y1="${anchor.y}" x2="${sidePath.x}" y2="${sidePath.y}" />`;
+          return `<line class="side-path" data-side-path-tone="${sidePath.tone || "default"}" data-route="${anchorId}-${sidePath.id}" x1="${anchor.x}" y1="${anchor.y}" x2="${sidePath.x}" y2="${sidePath.y}" />`;
         })
         .join("")
     : "";
@@ -3914,6 +5119,7 @@ function renderMap() {
         style="--x:${sidePath.x}; --y:${sidePath.y}"
         type="button"
         data-side-path="${sidePath.id}"
+        data-side-path-tone="${sidePath.tone || "default"}"
         aria-label="触发今日侧径：${sidePath.name}"
       >
           <span>侧径</span>
@@ -3928,7 +5134,6 @@ function renderMap() {
       const selected = node.id === selectedPlace.id;
       const readiness = placeReadiness(place);
       const mapState = placeMapState(place.id);
-      const echo = placeEcho(place.id);
       const echoStage = placeEchoStage(place.id);
       const stateClass = [
         current ? "current" : readiness.state,
@@ -3956,10 +5161,10 @@ function renderMap() {
           aria-label="查看${place.name}，${statusDetail}"
         >
           ${echoStage.key !== "none" ? `<span class="node-echo-dot ${echoStage.key}" aria-hidden="true"></span>` : ""}
+          <span class="node-place-mark" aria-hidden="true"><i></i></span>
           <span class="node-code">${node.code}</span>
           <strong>${place.name}</strong>
           <small class="node-status">${statusText}</small>
-          ${echo?.sticker ? `<span class="node-sticker" title="${escapeHtml(echo.sticker)}" aria-label="地点贴纸：${escapeHtml(echo.sticker)}"></span>` : ""}
         </button>
       `;
     })
@@ -3980,13 +5185,12 @@ function renderMap() {
             <div class="meta">
               <span class="tag map-state-tag ${mapState.key}">${mapState.label}</span>
               <span class="tag">${mapState.note}</span>
-              ${selected ? `<span class="tag selected-tag">地图已选</span>` : ""}
               ${echoTagHtml(place.id)}
               ${tags}
             </div>
             ${echoDetailHtml(place.id)}
           </div>
-          <button type="button" data-travel="${place.id}">${routeText}</button>
+          <button type="button" data-travel="${place.id}" aria-label="${routeText}${place.name}路线">${routeText}</button>
         </article>
       `;
     };
@@ -4029,40 +5233,40 @@ function renderMap() {
   const selectedRouteText = mapRouteButtonText(selectedReadiness);
   const selectedDesc = placeCopy(selectedPlace.id, "desc");
   const selectedIsIntent = selectedPlace.id === intentPlace.id;
+  const selectedReturnAction = selectedIsCurrent && mapReturnActionMatchesPlace(selectedPlace.id) ? actions[mapReturnActionId] : null;
   const selectedStatusLine = selectedIsCurrent
-    ? selectedIsIntent
-      ? `${selectedMapState.label} · 她已经在这里，不需要点亮路线。下一步看今日星卡。`
-      : `${selectedMapState.label} · 她已经在这里，不需要点亮路线。下一步看${intentPlace.name}的信号。`
+    ? selectedReturnAction
+      ? `${selectedMapState.label} · 路线已抵达。下一步回到「${selectedReturnAction.label}」星卡。`
+      : selectedIsIntent
+        ? `${selectedMapState.label} · 无需再点亮路线。下一步看今日星卡。`
+        : `${selectedMapState.label} · 无需再点亮路线。下一步看${intentPlace.name}的信号。`
     : `${selectedMapState.label} · 筱七当前仍在${currentPlace.name}，信号尚未接入。`;
-  const currentGuideLabel = selectedIsIntent ? "看星卡" : "看今日路线";
+  const currentGuideLabel = selectedReturnAction ? "回星卡" : selectedIsIntent ? "看星卡" : "看今日路线";
   const selectedActionHtml = selectedIsCurrent
-    ? `<div class="map-current-actions-stack">
-         <span class="map-current-place-pill">当前位置</span>
-         <button class="map-current-guide" type="button" data-map-current-guide="${selectedPlace.id}">${currentGuideLabel}</button>
-       </div>`
-    : `<button type="button" data-travel="${selectedPlace.id}">${selectedRouteText}</button>`;
+    ? `<button class="map-current-guide" type="button" data-map-current-guide="${selectedPlace.id}" aria-label="${currentGuideLabel}：${selectedPlace.name}">${currentGuideLabel}</button>`
+    : `<button type="button" data-travel="${selectedPlace.id}" aria-label="${selectedRouteText}${selectedPlace.name}路线">${selectedRouteText}</button>`;
   const sidePathPanel = sidePath
     ? `
-      <section class="map-side-path" aria-label="今日侧径">
+      <section class="map-side-path" data-side-path-tone="${sidePath.tone || "default"}" aria-label="今日侧径">
         <div>
           <span>今日侧径</span>
           <h2>${sidePath.name}</h2>
           <p>${sidePathCopy(sidePath, "text")}</p>
           <strong>“${sidePathCopy(sidePath, "quote")}”</strong>
         </div>
-        <button type="button" data-side-path="${sidePath.id}">轻触回声</button>
+        <button type="button" data-side-path="${sidePath.id}">轻触星螺</button>
       </section>
     `
     : completedSidePath
       ? `
-      <section class="map-side-path completed" aria-label="今日侧径已留声">
+      <section class="map-side-path completed" data-side-path-tone="${completedSidePath.tone || "default"}" aria-label="今日侧径已进星螺">
         <div>
           <span>今日侧径</span>
-          <h2>${completedSidePath.name}已留声</h2>
-          <p>这条侧径今天已经被筱七轻轻收好，不会再次出现。去${getPlace(completedSidePath.placeId).name}旁边，可以看到留下的短句。</p>
+          <h2>${completedSidePath.name}已进星螺</h2>
+          <p>这条侧径今天已经被筱七轻轻收好，不会再次出现。去${getPlace(completedSidePath.placeId).name}旁边，可以看到星螺里的小光。</p>
           <strong>“${escapeHtml(placeEcho(completedSidePath.placeId)?.phrase || sidePathCopy(completedSidePath, "quote"))}”</strong>
         </div>
-        <button type="button" data-view-echo="${completedSidePath.placeId}">查看留声</button>
+        <button type="button" data-voice-box-open data-voice-focus="${completedSidePath.placeId}">去星螺</button>
       </section>
     `
       : `
@@ -4077,11 +5281,11 @@ function renderMap() {
   map.innerHTML = `
     <section class="map-intent-card" aria-label="今日地图建议">
       <div>
-        <span>每日共航地图</span>
-        <h2>${intentPlace.name}</h2>
+        <span>今日建议</span>
+        <h2>${intentActionLabel}</h2>
         <p>${todayCard.wish} ${todayCard.reason}</p>
       </div>
-      <strong>${todayAction?.label || todayCard.focus}</strong>
+      <strong>${intentPlace.name}</strong>
     </section>
     <section class="star-map-panel" aria-label="星居地图可视化">
       <div class="star-map-head">
@@ -4112,10 +5316,9 @@ function renderMap() {
         ${sidePathNode}
       </div>
     </section>
-    <section class="map-current-card ${selectedIsCurrent ? "" : "selected"}" aria-label="地图选中说明" tabindex="-1">
+    <section class="map-current-card map-drawer ${selectedIsCurrent ? "" : "selected"}" aria-label="地图选中说明" tabindex="-1">
       <i class="map-current-indicator" aria-hidden="true"></i>
       <div>
-        <span>${selectedIsCurrent ? "她现在在这里" : "地图已选中"}</span>
         <h2>${selectedPlace.name}</h2>
         <p>${selectedDesc}</p>
         <small>${selectedStatusLine}</small>
@@ -4129,8 +5332,8 @@ function renderMap() {
     <section class="map-travel-dialog hidden" id="mapTravelDialog" aria-live="polite"></section>
     <section class="map-list" aria-label="星居地点列表">
       <div class="panel-title map-list-title">
-        <h2>地点信号</h2>
-        <span>信号增强 / 稳定 / 偏轻 / 校准中</span>
+        <h2>地点信号带</h2>
+        <span>沿星居层级慢慢查看</span>
       </div>
       ${candidateGroups}
     </section>
@@ -4189,8 +5392,13 @@ function renderMapTravelDialog() {
       </div>
       <div class="map-dialog-actions">
         <button class="ghost" type="button" data-map-dialog-close>先看看</button>
-        ${blocked && alternativeId ? `<button class="ghost" type="button" data-map-alternative="${alternativeId}">查看${actions[alternativeId].label}</button>` : ""}
-        <button type="button" data-map-dialog-confirm>${blocked ? "仍然点亮" : negotiated ? "短停过去" : "点亮路线"}</button>
+        ${
+          blocked
+            ? alternativeId
+              ? `<button type="button" data-map-alternative="${alternativeId}">查看${actions[alternativeId].label}</button>`
+              : ""
+            : `<button type="button" data-map-dialog-confirm>${negotiated ? "短停过去" : "点亮路线"}</button>`
+        }
       </div>
     </div>
   `;
@@ -4211,7 +5419,7 @@ function renderTodayCard() {
   const mainPlace = getPlace(mainAction.place);
   const mainReadiness = actionReadiness(card.action);
   const mainButton = actionButtonState(card.action, true);
-  const backupText = card.backups.map((actionId) => actions[actionId].label).join(" / ");
+  const mainMeta = actionScheduleMeta[card.action] || { symbol: "星" };
   const weather = getWeather();
   const groupHtml = scheduleGroups
     .map((group) => {
@@ -4234,24 +5442,26 @@ function renderTodayCard() {
     .join("");
 
   list.innerHTML = `
-    <section class="schedule-hero ${done ? "done" : ""}" aria-label="今日主星卡" data-schedule-hero-target="${card.action}">
-      <div class="schedule-hero-kicker">
-        <span>今日主星卡</span>
-        <strong>${timeLabel()} · 星桥天气：${weatherBrief(weather)}</strong>
-      </div>
-      <h2>${card.wish}</h2>
-      <p>${card.reason}</p>
-      <div class="schedule-hero-meta">
-        <span>${mainPlace.name}</span>
-        <span>${mainReadiness.hint}</span>
-        <span>${weatherFitLabelForAction(card.action)}</span>
-        <span>节奏：${rhythm.title}</span>
-        <span>备选：${backupText}</span>
-      </div>
-      <p class="schedule-rhythm-note">${rhythm.guide} ${weather.scheduleNote || weatherPlaySummary(weather)}</p>
-      <button class="schedule-primary-btn ${mainButton.state}" type="button" data-action="${card.action}" data-action-state="${mainButton.state}" aria-label="${mainButton.aria}" ${mainButton.disabled ? "disabled" : ""}>
-        ${mainButton.text}
-      </button>
+    <section class="schedule-deck" aria-label="今日星签卡组">
+      <section class="schedule-hero ${done ? "done" : ""}" aria-label="今日主星卡" data-schedule-hero-target="${card.action}">
+        <span class="schedule-card-mark" aria-hidden="true">${mainMeta.symbol || "星"}</span>
+        <div class="schedule-hero-kicker">
+          <span>今日主星卡</span>
+          <strong>${timeLabel()} · 星桥天气：${weatherBrief(weather)}</strong>
+        </div>
+        <h2>${card.wish}</h2>
+        <p>${card.reason}</p>
+        <div class="schedule-hero-meta">
+          <span>${mainPlace.name}</span>
+          <span>${mainReadiness.hint}</span>
+          <span>${weatherFitLabelForAction(card.action)}</span>
+          <span>节奏：${rhythm.title}</span>
+        </div>
+        <p class="schedule-rhythm-note">${rhythm.guide} ${weather.scheduleNote || weatherPlaySummary(weather)}</p>
+        <button class="schedule-primary-btn ${mainButton.state}" type="button" data-action="${card.action}" data-action-state="${mainButton.state}" aria-label="${mainButton.aria}" ${mainButton.disabled ? "disabled" : ""}>
+          ${mainButton.text}
+        </button>
+      </section>
     </section>
 
     <section class="schedule-progress-panel" aria-label="今日星卡进度">
@@ -4323,6 +5533,7 @@ function renderMemory() {
     ? "3点"
     : (latestLog?.place || currentPlace.name).replace("星图", "");
   document.getElementById("memoryWeather").textContent = showingHistory ? "精简" : getWeather().short || getWeather().label;
+  renderVoiceMemoryAnchor();
 
   const list = document.getElementById("memoryList");
   list.classList.toggle("hidden", logPanelMode !== "today");
@@ -4330,20 +5541,23 @@ function renderMemory() {
 
   list.innerHTML = logs.length
     ? logs
-        .map(
-          (item) => `
-            <article class="memory-card">
+        .map((item) => {
+          const mark = memoryMarkMeta(item);
+          return `
+            <article class="memory-card ${mark.tone}">
               <span class="memory-dot" aria-hidden="true"></span>
+              <span class="memory-seal ${mark.tone}" title="${mark.label}" aria-label="${mark.label}">${mark.glyph}</span>
               <h2>${escapeHtml(item.title)}</h2>
               <p>${escapeHtml(item.text)}</p>
               <time>${escapeHtml(item.time)} · ${escapeHtml(item.place)} · ${escapeHtml(item.phase || timeLabel())}</time>
             </article>
-          `,
-        )
+          `;
+        })
         .join("")
     : `
       <article class="memory-card memory-empty">
         <span class="memory-dot" aria-hidden="true"></span>
+        <span class="memory-seal daily" aria-label="生活记录">记</span>
         <h2>今天还没有记录</h2>
         <p>去星卡完成一件日常，筱七会把真实发生的事写下来。</p>
         <time>第${Math.max(1, Number(save.earthDays || save.day || 1))}天 · ${escapeHtml(currentPlace.name)}</time>
@@ -4398,6 +5612,12 @@ function renderForms() {
           return `${statusMeta[key]?.label || key}稳定`;
         })
         .join(" · ");
+      const buttonText = active ? "当前" : fit.ok ? "建议" : "稍后";
+      const buttonAria = active
+        ? `${form.name}是当前形态`
+        : fit.ok
+          ? `建议切换为${form.name}。${fit.note}`
+          : `${form.name}暂时不适合。${fit.note}`;
       return `
         <article class="form-item">
           <div>
@@ -4410,7 +5630,7 @@ function renderForms() {
               ${needText ? `<span class="tag warn">${needText}</span>` : ""}
             </div>
           </div>
-          <button type="button" data-form="${form.id}" ${active ? "disabled" : ""}>${active ? "当前" : fit.ok ? "建议" : "稍后"}</button>
+          <button type="button" data-form="${form.id}" aria-label="${buttonAria}" ${active ? "disabled" : ""}>${buttonText}</button>
         </article>
       `;
     })
@@ -4434,6 +5654,9 @@ function switchTab(tabId) {
     renderHistory();
   }
   if (tabId === "map") renderMap();
+  if (previousTab !== tabId) {
+    window.scrollTo({ top: 0, left: 0, behavior: "auto" });
+  }
   syncBgm();
 }
 
@@ -4442,6 +5665,84 @@ function bindEvents() {
     unlockBgm();
     playClickSfxFromEvent(event);
     if (applyDailyResetIfNeeded()) render();
+
+    const stayArchiveOpen = event.target.closest("[data-stay-archive-open]");
+    if (stayArchiveOpen) {
+      openStayArchive(stayArchiveOpen);
+      return;
+    }
+
+    const stayArchiveClose = event.target.closest("[data-stay-archive-close]");
+    if (stayArchiveClose) {
+      closeStayArchive({ sound: true });
+      return;
+    }
+
+    const stayMonthShift = event.target.closest("[data-stay-month-shift]");
+    if (stayMonthShift) {
+      changeStayCalendarMonth(stayMonthShift.dataset.stayMonthShift);
+      return;
+    }
+
+    const stayDay = event.target.closest("[data-stay-day]");
+    if (stayDay) {
+      selectStayCalendarDay(stayDay.dataset.stayDay);
+      return;
+    }
+
+    const stayBackdrop = event.target.closest("#stayArchiveDialog");
+    if (stayBackdrop && event.target === stayBackdrop) {
+      closeStayArchive({ sound: true });
+      return;
+    }
+
+    const weatherStationOpen = event.target.closest("[data-weather-station-open]");
+    if (weatherStationOpen) {
+      openWeatherStation(weatherStationOpen);
+      return;
+    }
+
+    const weatherStationClose = event.target.closest("[data-weather-station-close]");
+    if (weatherStationClose) {
+      closeWeatherStation({ sound: true });
+      return;
+    }
+
+    const weatherGroupJump = event.target.closest("[data-weather-group-jump]");
+    if (weatherGroupJump) {
+      jumpToWeatherGroup(weatherGroupJump.dataset.weatherGroupJump);
+      return;
+    }
+
+    const voiceBoxOpen = event.target.closest("[data-voice-box-open]");
+    if (voiceBoxOpen) {
+      openVoiceBox(voiceBoxOpen, { focusPlaceId: voiceBoxOpen.dataset.voiceFocus || "" });
+      return;
+    }
+
+    const voiceBoxClose = event.target.closest("[data-voice-box-close]");
+    if (voiceBoxClose) {
+      closeVoiceBox({ sound: true });
+      return;
+    }
+
+    const voicePlace = event.target.closest("[data-voice-place]");
+    if (voicePlace) {
+      goToVoicePlace(voicePlace.dataset.voicePlace);
+      return;
+    }
+
+    const voiceBackdrop = event.target.closest("#voiceBoxDialog");
+    if (voiceBackdrop && event.target === voiceBackdrop) {
+      closeVoiceBox({ sound: true });
+      return;
+    }
+    const wishFlip = event.target.closest("[data-wish-flip]");
+
+    if (wishFlip) {
+      toggleWishCard(wishFlip);
+      return;
+    }
 
     const tab = event.target.closest("[data-tab]");
     if (tab) {
@@ -4576,6 +5877,21 @@ function bindEvents() {
       return;
     }
 
+    const sceneHudToggle = event.target.closest("[data-scene-hud-toggle]");
+    if (sceneHudToggle) {
+      setSceneHudExpanded(sceneHudToggle.getAttribute("aria-expanded") !== "true");
+      return;
+    }
+
+    if (event.target.closest("[data-scene-hud-panel]")) return;
+
+    const sceneTouch = event.target.closest("[data-scene-touch]");
+    if (sceneTouch) {
+      applyDailyResetIfNeeded();
+      touchScenePulse();
+      return;
+    }
+
     const mapCurrentGuide = event.target.closest("[data-map-current-guide]");
     if (mapCurrentGuide) {
       applyDailyResetIfNeeded();
@@ -4586,6 +5902,7 @@ function bindEvents() {
     const travel = event.target.closest("[data-travel]");
     if (travel) {
       applyDailyResetIfNeeded();
+      if (mapReturnActionId && actions[mapReturnActionId]?.place !== travel.dataset.travel) mapReturnActionId = "";
       selectedMapPlaceId = travel.dataset.travel;
       openMapTravelDialog(travel.dataset.travel);
       renderMap();
@@ -4600,12 +5917,63 @@ function bindEvents() {
   });
 
   document.addEventListener("keydown", (event) => {
+    const stayDialog = document.getElementById("stayArchiveDialog");
+    const stayDialogOpen = stayDialog && !stayDialog.classList.contains("hidden");
+    const weatherDialog = document.getElementById("weatherStationDialog");
+    const weatherDialogOpen = weatherDialog && !weatherDialog.classList.contains("hidden");
+    const voiceDialog = document.getElementById("voiceBoxDialog");
+    const voiceDialogOpen = voiceDialog && !voiceDialog.classList.contains("hidden");
+    const wishFlip = event.target?.closest?.("[data-wish-flip]");
+    if ((event.key === "Enter" || event.key === " ") && wishFlip) {
+      event.preventDefault();
+      unlockBgm();
+      playGameSfx("uiTap");
+      toggleWishCard(wishFlip);
+      return;
+    }
+    const activeModal = stayDialogOpen ? stayDialog : weatherDialogOpen ? weatherDialog : voiceDialogOpen ? voiceDialog : null;
+    if (event.key === "Tab" && activeModal) {
+      const focusable = [...activeModal.querySelectorAll("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])")].filter(
+        (element) => !element.disabled && element.getClientRects().length,
+      );
+      if (!focusable.length) {
+        event.preventDefault();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+      return;
+    }
     if (event.key !== "Escape") return;
+    if (stayDialogOpen) {
+      closeStayArchive({ sound: true });
+      return;
+    }
+    if (weatherDialogOpen) {
+      closeWeatherStation({ sound: true });
+      return;
+    }
+    if (voiceDialogOpen) {
+      closeVoiceBox({ sound: true });
+      return;
+    }
     if (!document.getElementById("mapTravelDialog")?.classList.contains("hidden")) {
       closeMapTravelDialog({ sound: true });
       return;
     }
-    if (!document.getElementById("nightDialog")?.classList.contains("hidden")) closeNightDialog({ sound: true });
+    if (!document.getElementById("nightDialog")?.classList.contains("hidden")) {
+      closeNightDialog({ sound: true });
+      return;
+    }
+    const sceneHudToggle = document.querySelector("[data-scene-hud-toggle][aria-expanded='true']");
+    if (sceneHudToggle) setSceneHudExpanded(false);
   });
 
   document.getElementById("resetBtn").addEventListener("click", () => {
@@ -4614,6 +5982,8 @@ function bindEvents() {
     logPanelMode = "today";
     selectedMapPlaceId = save.location;
     pendingMapTravelPlaceId = null;
+    mapReturnActionId = "";
+    recordLoginDay({ persist: false });
     persistAndRender();
     setSpeech("星居重新亮起。筱七还在，这一次从第一天慢慢接上。");
     showToast("星居记录已重新点亮。");
@@ -4623,6 +5993,7 @@ function bindEvents() {
 
 applyDailyResetIfNeeded();
 applyOfflineLife();
+recordLoginDay();
 bindEvents();
 render();
 

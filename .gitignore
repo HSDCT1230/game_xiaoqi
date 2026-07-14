@@ -21,3 +21,4 @@ preview-*.png
 Thumbs.db
 .idea/
 .vscode/
+.wrangler/

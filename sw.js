@@ -1,4 +1,4 @@
-const BUILD_VERSION = "20260713-audio-volume-v94";
+const BUILD_VERSION = "20260714-v3-space-ui-v154";
 const CACHE_NAME = `xiaoqi-star-home-${BUILD_VERSION}`;
 const ASSETS = [
   `./?v=${BUILD_VERSION}`,
@@ -18,12 +18,12 @@ const ASSETS = [
   "./assets/audio/sfx/ui-interface/Audio/minimize_009.ogg",
   "./assets/audio/sfx/ui-interface/Audio/confirmation_004.ogg",
   "./assets/audio/sfx/open-game-art-ui/ui_ogg/chimes.ogg",
-  "./assets/audio/bgm/home-daily/slow-stride-loop.ogg",
   "./assets/audio/bgm/home-night/heavenly-loop.ogg",
   "./assets/audio/bgm/relaxed-places/elevate-soft-piano.ogg",
   "./assets/audio/bgm/relaxed-places/a-new-town.mp3",
   "./assets/audio/bgm/map-space/out-there.ogg",
   "./assets/audio/bgm/hidden-route/cathedral-forest-ambient-loop.ogg",
+  "./assets/audio/bgm/earth-window/emptycity.ogg",
 ];
 
 self.addEventListener("install", (event) => {
