@@ -14,7 +14,11 @@ build/
 audit-*.png
 preview-*.png
 *-check.png
+*-only.png
 *-source.png
+
+# Unreferenced sticker crop experiments kept out of runtime deployments
+assets/ui/stickers/10-*.webp
 
 # OS/editor files
 .DS_Store
