@@ -3,20 +3,20 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="x-build" content="20260714-v3-space-ui-v154" />
+<meta name="x-build" content="20260716-v3-space-ui-v167" />
     <meta name="theme-color" content="#333333" />
     <title>筱七星居日常</title>
     <link rel="manifest" href="manifest.json" />
     <link rel="icon" href="assets/icons/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=20260714-v3-space-ui-v154" />
+<link rel="stylesheet" href="styles.css?v=20260716-v3-space-ui-v167" />
   </head>
   <body>
-  <main class="app-shell" data-build="20260714-v3-space-ui-v154" aria-label="筱七星居日常">
+<main class="app-shell" data-build="20260716-v3-space-ui-v167" aria-label="筱七星居日常">
       <section class="screen active" data-screen="home" aria-labelledby="home-title">
         <header class="topbar home-topbar">
           <button class="hud-pill weather-station-trigger" type="button" data-weather-station-open aria-haspopup="dialog" aria-controls="weatherStationDialog" aria-label="打开星桥气象台">
             <i class="weather-trigger-orb" aria-hidden="true">
-              <img src="assets/ui/UI_elements%26sticker_assets/cosmic_stickers/05.png" alt="" />
+              <img src="assets/ui/stickers/planet-weather.webp" alt="" width="32" height="32" decoding="async" fetchpriority="high" />
               <b></b>
             </i>
             <span class="weather-trigger-copy">
@@ -27,7 +27,7 @@
           </button>
           <div class="brand-mark" aria-label="应用名称">XIAOQI</div>
           <button class="profile-action" id="resetBtn" type="button" aria-label="重启星居记录">
-            <img src="assets/icons/icon-192.png" alt="" />
+            <img src="assets/icons/icon-192.png" alt="" width="38" height="38" decoding="async" />
           </button>
         </header>
 
@@ -90,7 +90,7 @@
               </article>
             </div>
           </div>
-          <img class="xiaoqi-img" id="xiaoqiImg" data-form="standard" src="assets/avatars/xiaoqi-standard.webp" alt="标准日常形态的筱七" />
+          <img class="xiaoqi-img" id="xiaoqiImg" data-form="standard" src="assets/avatars/xiaoqi-standard.webp" width="303" height="620" decoding="async" fetchpriority="high" alt="标准日常形态的筱七" />
           <div class="speech" id="speechText" role="status" aria-live="polite">
             <div class="speech-speaker-bar" aria-hidden="true">
               <span class="speech-presence"></span>
@@ -127,7 +127,7 @@
                   </div>
                   <div class="wish-copy">
                     <strong id="wishSummary">记录生活</strong>
-                    <small id="wishNote">她想先留下一句话</small>
+                    <small id="wishNote">ta想先留下一句话</small>
                   </div>
                 </div>
                 <div class="wish-card-meta" aria-label="今日小愿望地点状态">
@@ -342,7 +342,7 @@
           </div>
         </section>
         <p class="memory-mode-note" id="memoryModeNote">今日日志会在凌晨3点归档</p>
-        <section class="voice-memory-anchor" id="voiceMemoryAnchor" aria-label="星螺时间带"></section>
+        <section class="voice-memory-anchor" id="voiceMemoryAnchor" aria-label="偷听小罐耳语带"></section>
         <section class="memory-list" id="memoryList" aria-label="记忆卡片"></section>
         <section class="history-panel hidden" id="historyPanel" aria-label="历史日志"></section>
       </section>
@@ -357,7 +357,7 @@
         </header>
         <section class="wardrobe-preview">
           <div class="wardrobe-sketch">
-            <img src="assets/ui/wardrobe-display.png" alt="标准版形态服装展示图" />
+            <img src="assets/ui/wardrobe-display.webp" loading="lazy" decoding="async" alt="标准版形态服装展示图" />
           </div>
           <div class="wardrobe-copy">
             <h2>标准形态</h2>
@@ -374,9 +374,9 @@
         <button class="tab" data-tab="memory" type="button"><span class="tab-icon tab-log" aria-hidden="true"></span><small>日志</small></button>
         <button class="tab" data-tab="wardrobe" type="button"><span class="tab-icon tab-form" aria-hidden="true"></span><small>形态</small></button>
       </nav>
-      <button class="voice-box-trigger" id="voiceBoxTrigger" type="button" data-voice-box-open aria-haspopup="dialog" aria-controls="voiceBoxDialog" aria-label="打开星螺">
+      <button class="voice-box-trigger" id="voiceBoxTrigger" type="button" data-voice-box-open aria-haspopup="dialog" aria-controls="voiceBoxDialog" aria-label="打开星螺偷听小罐">
         <span class="voice-box-object" aria-hidden="true"><i></i><b></b><em></em></span>
-        <span class="voice-box-copy"><small>星桥</small><strong>星螺</strong><em id="voiceBoxPreview">等第一粒光</em></span>
+        <span class="voice-box-copy"><small>偷听小罐</small><strong>星螺</strong><em id="voiceBoxPreview">耳朵贴墙等一句</em></span>
         <span class="voice-box-count" id="voiceBoxCount" aria-hidden="true">0</span>
       </button>
       <section class="stay-archive-dialog hidden" id="stayArchiveDialog" aria-live="polite" aria-hidden="true"></section>
@@ -385,6 +385,6 @@
       <section class="night-dialog hidden" id="nightDialog" aria-live="polite"></section>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </main>
-  <script src="app.js?v=20260714-v3-space-ui-v154"></script>
+<script src="app.js?v=20260716-v3-space-ui-v167"></script>
   </body>
 </html>

@@ -10,7 +10,10 @@
 - `assets/avatars/xiaoqi-standard.webp`：标准日常形态主视觉
 - `assets/avatars/xiaoqi-quiet-clean.webp`：充盈疗愈形态主视觉，对应 `xiaoqi3.png`，已做边缘收白处理
 - `assets/avatars/xiaoqi-outdoor.webp`：轻装外出形态主视觉，对应 `xiaoqi6.png`
-- `assets/ui/wardrobe-display.png`：形态页标准服装展示图
+- `assets/ui/wardrobe-display.webp`：形态页标准服装展示图
+- `assets/ui/star-snail-jar.webp`：星螺二级界面的透明罐体视觉
+- `assets/source/ui-elements/lifestyle_icons/wardrobe-display.png`：形态页原始展示图
+- `assets/source/ui-elements/`：原始天气图、贴纸和生活图标源文件，运行时不直接引用
 - `assets/icons/`：PWA 图标
 - `docs/gameplay-design.md`：玩法策划案
 - `docs/reference/mobile-gemsin-style-cdp.png`：参考游戏 App 风格后的移动端验收截图
@@ -19,7 +22,7 @@
 
 - 视觉风格：参考 Gemsin 游戏 App 的深色界面、双列卡片、玩家状态胶囊和悬浮底部导航，并改造成筱七数字人养成主题。
 - 色彩规范：以 `XOLOme-常用VI规范.pdf` 的 XOLO 绿 `#6EC73B`、基础黑 `#333333` 和白 `#FFFFFF` 作为品牌锚点；红、橙、蓝、紫承担状态语义，天气示意图可按现象使用更丰富的辅助色，不把场景局限为单一品牌色。
-- 当前构建：`20260714-v3-space-ui-v154`。如果浏览器或 WebView 仍显示旧版，先打开 `http://127.0.0.1:8765/clear-cache.html` 清理旧 service worker 缓存，再进入新版。
+- 当前构建：`20260716-v3-space-ui-v167`。如果浏览器或 WebView 仍显示旧版，先打开 `http://127.0.0.1:8765/clear-cache.html` 清理旧 service worker 缓存，再进入新版。
 - 星居首页：按当前地点和行动状态显示筱七形态、当前地点、星桥天气、今日小愿望、当前节奏和今日小事建议预览；保留中庭主场景、可收起灯带、星签与节奏仪的创意结构，同时统一为全局深色表面、弱边框、紧凑圆角和状态语义色；今日小愿望专注“想靠近哪里与为什么”，当前节奏专注“今天力度与留白边界”，避免和地图、星卡重复。
 - 展示区背景：星居筱七展示区改为低噪舱壁和缓动线条，地图展示区降低网格和轨道强度，避免背景抢人物或地点节点。
 - 状态系统：前台展示生命能量、心情电波、休闲星居、星际连接 4 类状态。
